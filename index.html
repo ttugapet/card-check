@@ -270,27 +270,6 @@ dialog[open]{animation:up .32s var(--ease)}
 .bd-ppl button{display:inline-flex;align-items:baseline;gap:5px;min-height:36px;padding:7px 11px;border:1.5px solid var(--rule-2);border-radius:999px;background:#fff;font-size:13px;font-weight:800;color:var(--ink);text-align:left}
 .bd-ppl button small{font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .bd-tag.both{background:var(--red)}
-/* 카드 희귀도 */
-.bd-rare{border:1.5px solid var(--rule-2);border-radius:12px;background:#fff}
-.bd-rare summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;padding:8px 14px;font-weight:800;font-size:14px;color:var(--ink)}
-.bd-rare summary::-webkit-details-marker{display:none}
-.bd-rare summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s var(--ease);flex:none}
-.bd-rare[open] summary::after{transform:rotate(-135deg)}
-.bd-rare-list{list-style:none;padding:0 10px 10px;display:grid}
-.bd-rare-list li{display:grid;grid-template-columns:22px 64px 1fr auto;gap:8px;align-items:center;min-height:40px;border-top:1px solid var(--rule);font-size:13px}
-.bd-rare-list li:first-child{border-top:0}
-.bd-rare-list .rk{color:var(--ink-2);font-weight:700;text-align:right}
-.bd-rare-list .nm{font-weight:800;font-size:14px;line-height:1.2}
-.bd-rare-list .nm small{display:block;font-size:11px;font-weight:700;color:var(--ink-2)}
-.bd-rare-list .nm.g,.bd-rare-list .nm.g small{color:var(--gold-deep)}
-.bd-rare-list .bar{height:8px;border-radius:4px;background:var(--wash);overflow:hidden}
-.bd-rare-list .bar i{display:block;height:100%;background:var(--red)}
-.bd-rare.spare .bar i{background:#2f5fd0}
-.bd-rare-list .ct{text-align:right;white-space:nowrap}
-.bd-rare-list .ct b{font-weight:800}
-.bd-rare-list .me{display:block;font-size:11px;font-weight:700;color:var(--ink-2)}
-.bd-rare-list .me.miss{color:var(--red-deep)}
-.bd-rare-list .me.spare{color:#1f3f8f}
 .bd-share{border:1.5px solid var(--rule-2);border-radius:12px;background:#fff;padding:10px 14px;display:grid;gap:8px}
 .bd-share.on{border-color:var(--ink)}
 .bd-share-h{display:flex;align-items:center;gap:8px}
@@ -633,15 +612,6 @@ body.editing .toast{bottom:calc(var(--edit-h,190px) + 16px + env(safe-area-inset
       <p class="bd-help bd-view-help" id="bdViewHelp">이름을 누르면 UID가 복사돼요.</p>
       <ul id="bdCardList"></ul>
     </details>
-    <details class="bd-rare" id="bdRare" hidden>
-      <summary id="bdRareSum">카드 희귀도</summary>
-      <div class="chips bd-view" id="bdRareTab" role="group" aria-label="순서">
-        <button data-v="miss" aria-pressed="true">없는 사람 많은 순</button>
-        <button data-v="spare" aria-pressed="false">남는 사람 많은 순</button>
-      </div>
-      <p class="bd-help bd-view-help" id="bdRareHelp"></p>
-      <ol class="bd-rare-list" id="bdRareList"></ol>
-    </details>
     <p class="bd-st" id="bdSt" role="status"></p>
     <ol class="bd-list" id="bdList"></ol>
   </div>
@@ -946,7 +916,7 @@ function makeText(){
   var parts=[];
   if(o.miss)parts.push({t:"없는 카드",sh:"구함",by:R.miss,g:R.gMiss,n:R.nMiss,none:"없음 (다 모았어요)"});
   if(o.spare)parts.push({t:"교환 가능",sh:"교환",by:R.spare,g:R.gSpare,n:R.nSpare,none:"없음"});
-  if(o.holo)parts.push({t:"홀로 (같은 번호 일반 카드와 교환)",sh:"홀로",by:R.holo,g:R.gHolo,n:R.nHolo,none:"없음",skipEmpty:true});
+  if(o.holo)parts.push({t:"홀로",sh:"홀로",by:R.holo,g:R.gHolo,n:R.nHolo,none:"없음",skipEmpty:true});
   parts=parts.filter(function(p){return !(p.skipEmpty&&!p.n);});
   if(!parts.length)return "";
   if(o.fmt==="short"){
@@ -1297,7 +1267,7 @@ function bdRender(){
   /* 서로 교환: 주고받을 수 있는 장수가 많은(적은 쪽 기준) 사람 먼저 */
   function score(x){return bd.tab==="both"?Math.min(x.get.length,x.give.length)*1000+x.get.length+x.give.length:bd.tab==="have"?x.get.length:x.give.length;}
   if(bd.tab!=="all")shown.sort(function(a,b){return score(b)-score(a);});
-  bdRenderCards(); bdRenderRare();
+  bdRenderCards();
   list.replaceChildren();
   shown.forEach(function(x){
     var p=x.p, li=bdEl("li","bd-post"), mine=st.mine[p.id];
@@ -1397,38 +1367,6 @@ function bdRenderCards(){
 function bdShowCard(n,view){
   $("bdNo").value=String(n); bd.tab="all"; bd.view=view||"card"; pressGroup($("bdTab"),"aria-pressed",$("bdTab").querySelector('[data-v="all"]')); bdRender();
   var box=$("bdCards"); if(!box.hidden){box.open=true; box.scrollIntoView({block:"start",behavior:"smooth"});} else $("bdSt").scrollIntoView({block:"start",behavior:"smooth"});
-}
-/* ---------- 카드 희귀도: 공개한 사람 + 글 올린 사람(같은 UID 는 한 번, 나도 포함) ---------- */
-var rareTab="miss";
-function bdEveryone(){
-  var by={}, out=[];
-  bd.shares.forEach(function(x){ if(!by[x.uid])by[x.uid]={need:x.need||[],have:x.have||[]}; });
-  bd.posts.forEach(function(p){ if(!by[p.uid])by[p.uid]={need:p.need||[],have:p.have||[]}; });
-  Object.keys(by).forEach(function(u){out.push(by[u]);});
-  return out;
-}
-function bdRenderRare(){
-  var all=bdEveryone(), P=all.length, box=$("bdRare"), ol=$("bdRareList");
-  box.hidden=P<2; if(box.hidden)return;
-  var cnt=[]; for(var n=1;n<=N;n++)cnt[n]=0;
-  all.forEach(function(x){ (rareTab==="miss"?x.need:x.have).forEach(function(n){ if(n>=1&&n<=N)cnt[n]++; }); });
-  var rows=[]; for(var m=1;m<=N;m++)if(cnt[m])rows.push(m);
-  rows.sort(function(a,b){return (cnt[b]-cnt[a])||(star(b)-star(a))||(a-b);});
-  $("bdRareSum").textContent="카드 희귀도 ("+P+"명 기준)";
-  box.classList.toggle("spare",rareTab==="spare");
-  pressGroup($("bdRareTab"),"aria-pressed",$("bdRareTab").querySelector('[data-v="'+rareTab+'"]'));
-  $("bdRareHelp").textContent=(rareTab==="miss"?"이 카드가 없는 사람 수예요. 위에 있을수록 귀한 카드예요.":"이 카드가 남는 사람 수예요. 위에 있을수록 구하기 쉬워요.")+(P<10?" 아직 "+P+"명뿐이라 참고만 하세요.":"");
-  ol.replaceChildren();
-  rows.slice(0,20).forEach(function(n,i){
-    var li=bdEl("li"), g=isGold(n);
-    var nm=bdEl("span","nm"+(g?" g":""),n+"번"); nm.append(bdEl("small",null,star(n)+"성"+(g?" 골드":"")));
-    var bar=bdEl("span","bar"), fill=bdEl("i"); fill.style.width=Math.round(cnt[n]/P*100)+"%"; bar.append(fill);
-    var ct=bdEl("span","ct"), b=bdEl("b",null,String(cnt[n])); ct.append(b,"/"+P+"명");
-    var mine=!K(n)?["miss","나: 없음"]:tradable(n)?["spare","나: 남음"]:["","나: 있음"];
-    ct.append(bdEl("span","me "+mine[0],mine[1]));
-    li.setAttribute("aria-label",n+"번 "+star(n)+"성"+(g?" 골드":"")+", "+P+"명 중 "+cnt[n]+"명이 "+(rareTab==="miss"?"없음":"남음")+", "+mine[1]);
-    li.append(bdEl("span","rk",String(i+1)),nm,bar,ct); ol.append(li);
-  });
 }
 /* ---------- 내 카드 공개: 기기 열쇠로 내 줄만 고치고 지운다 ---------- */
 var shareT=null;
@@ -1532,7 +1470,6 @@ function bindBoard(){
   $("toBoard").addEventListener("click",function(){var t=$("out").value.trim();$("gen").close();openBoard(t||true);});
   $("boardClose").addEventListener("click",function(){$("board").close();});
   $("bdFill").addEventListener("click",bdFill);
-  $("bdRareTab").addEventListener("click",function(e){var b=e.target.closest("[data-v]");if(!b)return;rareTab=b.dataset.v;bdRenderRare();});
   $("bdView").addEventListener("click",function(e){var b=e.target.closest("[data-v]");if(!b)return;bd.view=b.dataset.v;bdRenderCards();});
   $("shareBtn").addEventListener("click",function(){
     var st=bdStore();
