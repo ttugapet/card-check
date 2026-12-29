@@ -260,6 +260,24 @@ dialog[open]{animation:up .32s var(--ease)}
 .bd-cards li b.g{color:var(--gold-deep)}
 .bd-cards li span{color:var(--ink-2);overflow-wrap:anywhere}
 .bd-tag.both{background:var(--red)}
+.bd-share{border:1.5px solid var(--rule-2);border-radius:12px;background:#fff;padding:10px 14px;display:grid;gap:8px}
+.bd-share.on{border-color:var(--ink)}
+.bd-share-h{display:flex;align-items:center;gap:8px}
+.bd-share-h h3{font-size:15px;font-weight:800;color:var(--red-deep)}
+.bd-share-h .quick{margin-left:auto}
+.bd-share-st{font-size:13px;color:var(--ink-2)}
+.bd-share-st b{color:var(--ink)}
+.bd-share-f{display:grid;gap:10px}
+.bd-share-f .btn{flex:1}
+.bd-view{padding:0 14px 8px}
+.bd-view button{min-height:34px;font-size:13px}
+.bd-cards li.person{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 6px;border-top:1px solid var(--rule);font-size:13px}
+.bd-cards li.person:first-child{border-top:0}
+.bd-cards li.person b{min-width:0;font-size:14px}
+.bd-cards li.person small{font-weight:600;color:var(--ink-2)}
+.bd-cards li.person .g{grid-column:1;color:var(--red-deep);font-weight:700}
+.bd-cards li.person .v{grid-column:1;color:#1f3f8f;font-weight:700}
+.bd-cards li.person button{grid-column:2;grid-row:1/span 3;width:auto;align-items:center;justify-content:center;min-height:36px;padding:0 12px;border:1.5px solid var(--rule-2);border-radius:999px;background:#fff;font-size:13px;font-weight:700}
 .bd-list{list-style:none;display:grid;gap:10px}
 .bd-post{border:1.5px solid var(--rule-2);border-radius:12px;background:#fff;padding:12px;display:grid;gap:8px}
 .bd-post.mine{border-color:var(--ink)}
@@ -520,6 +538,22 @@ body.editing .toast{bottom:calc(var(--edit-h,190px) + 16px + env(safe-area-inset
     <button class="iconbtn" id="boardClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
   <div class="sheet-b">
+    <section class="bd-share" id="bdShare" aria-labelledby="bdShareH">
+      <div class="bd-share-h">
+        <h3 id="bdShareH">내 카드 공개</h3>
+        <button class="quick" id="shareBtn" aria-pressed="false" aria-describedby="shareSt"><i aria-hidden="true"></i><span id="shareLab">꺼짐</span></button>
+      </div>
+      <p class="bd-share-st" id="shareSt"></p>
+      <form id="shareForm" class="bd-share-f" hidden novalidate>
+        <div class="bd-two">
+          <label class="fld"><span>닉네임</span><input type="text" id="shNick" maxlength="20" autocomplete="nickname" required></label>
+          <label class="fld"><span>UID</span><input type="text" id="shUid" maxlength="30" autocomplete="off" required></label>
+        </div>
+        <p class="bd-help">닉네임·UID·카드 목록을 누구나 볼 수 있어요. 체크를 바꾸면 자동으로 고쳐지고, 끄면 바로 지워져요. 14일 동안 이 사이트를 안 열면 자동으로 내려가요.</p>
+        <p class="bd-err" id="shErr" role="alert"></p>
+        <div class="btns"><button class="btn pri" type="submit" id="shGo">공개하기</button><button class="btn warn" type="button" id="shCancel">취소</button></div>
+      </form>
+    </section>
     <details class="bd-write" id="bdWrite">
       <summary>글 쓰기</summary>
       <form id="bdForm" class="bd-form" novalidate>
@@ -550,6 +584,10 @@ body.editing .toast{bottom:calc(var(--edit-h,190px) + 16px + env(safe-area-inset
     </div>
     <details class="bd-cards" id="bdCards" hidden>
       <summary id="bdCardsSum"></summary>
+      <div class="chips bd-view" id="bdView" role="group" aria-label="보는 방식">
+        <button data-v="card" aria-pressed="true">카드별</button>
+        <button data-v="person" aria-pressed="false">사람별</button>
+      </div>
       <ul id="bdCardList"></ul>
     </details>
     <p class="bd-st" id="bdSt" role="status"></p>
@@ -602,7 +640,7 @@ function merge(d,o){
   if(o.opt)for(var x in o.opt)d.opt[x]=o.opt[x];
 }
 var saveT=null;
-function save(){clearTimeout(saveT);saveT=setTimeout(function(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){storeOK=false;$("storeBanner").hidden=false;}},150);}
+function save(){if(typeof shareQueue==="function")shareQueue();clearTimeout(saveT);saveT=setTimeout(function(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){storeOK=false;$("storeBanner").hidden=false;}},150);}
 
 function $(id){return document.getElementById(id);}
 function star(n){return S.fix[n]?S.fix[n][0]:BASE_STARS[n-1];}
@@ -812,7 +850,7 @@ function fillEdit(){
   $("edNote").textContent=K(n)?("교환 가능 일반 "+spare(n)+"장"+(H(n)?(holoT(n)?" · 홀로 "+holoT(n)+"장":" · 하나뿐인 홀로가 밀봉이라 교환 불가"):"")):"없는 카드";
   var hs=K(n)?[]:bdHolders(n);
   $("edWho").hidden=!hs.length;
-  if(hs.length)$("edWho").textContent="게시판: "+hs[0].nick+" 님"+(hs.length>1?" 외 "+(hs.length-1)+"명":"")+"이 가지고 있어요 ›";
+  if(hs.length)$("edWho").textContent=hs[0].nick+" 님"+(hs.length>1?" 외 "+(hs.length-1)+"명":"")+"이 가지고 있어요 ›";
 }
 function editPut(k,h,s){ var n=editing.n; put(n,k,h,s); save(); fillEdit(); renderSets(); }
 function closeEdit(silent){
@@ -1167,7 +1205,7 @@ function pressGroup(el,attr,val){[].forEach.call(el.children,function(x){x.setAt
    공개 키로는 최근 7일 글 읽기와 함수 3개(post_trade, delete_trade, report_trade)만 된다.
    글 내용은 남이 쓴 것이므로 화면에 넣을 때 textContent 로만 넣는다 (innerHTML 금지). */
 var SB_URL="https://yyaravlbdnoruunungeh.supabase.co", SB_KEY="sb_publishable_hLa9_8k-Sz9PiozbW4QAPA_Yvq-sQTI", SEASON_NO=4;
-var BKEY="ttuka-board", bd={posts:[],tab:"all",loading:false,loaded:0};
+var BKEY="ttuka-board", bd={posts:[],shares:[],tab:"all",view:"card",loading:false,loaded:0};
 function bdStore(){try{var o=JSON.parse(localStorage.getItem(BKEY)||"{}");o.mine=o.mine||{};return o;}catch(e){return {mine:{}};}}
 function bdSave(o){try{localStorage.setItem(BKEY,JSON.stringify(o));}catch(e){}}
 function sb(path,body){
@@ -1179,7 +1217,7 @@ function sb(path,body){
       return j;});
   });
 }
-var BD_ERR={too_fast:"방금 올렸어요. 2분 뒤에 다시 올려 주세요.",too_many:"하루에 10번까지 올릴 수 있어요.",bad_nick:"닉네임을 1~20자로 적어 주세요.",bad_uid:"UID를 1~30자로 적어 주세요.",bad_body:"본문을 1~2000자로 적어 주세요.",bad_pw:"삭제 비밀번호를 4~30자로 적어 주세요.",bad_cards:"카드 번호가 이상해요. 새로 고친 뒤 다시 해 주세요."};
+var BD_ERR={too_fast:"방금 올렸어요. 2분 뒤에 다시 올려 주세요.",too_many:"하루에 10번까지 올릴 수 있어요.",bad_nick:"닉네임을 1~20자로 적어 주세요.",bad_uid:"UID를 1~30자로 적어 주세요.",bad_body:"본문을 1~2000자로 적어 주세요.",bad_pw:"삭제 비밀번호를 4~30자로 적어 주세요.",bad_cards:"카드 번호가 이상해요. 새로 고친 뒤 다시 해 주세요.",share_too_many:"공개 등록은 하루에 5번까지 할 수 있어요. 내일 다시 해 주세요.",bad_key:"이 기기의 공개 열쇠가 이상해요. 공개를 끄고 다시 켜 주세요."};
 function bdErrText(e){var m=e&&e.message||"";return BD_ERR[m]||"게시판에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.";}
 function bdEl(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 function bdMyNeed(){var a=[];for(var n=1;n<=N;n++)if(!K(n))a.push(n);return a;}
@@ -1188,8 +1226,10 @@ function bdAgo(iso){var m=Math.max(0,Math.round((Date.now()-new Date(iso).getTim
   return m<1?"방금":m<60?m+"분 전":m<1440?Math.floor(m/60)+"시간 전":Math.floor(m/1440)+"일 전";}
 function bdLoad(silent){
   if(bd.loading)return; bd.loading=true; if(!silent)$("bdSt").textContent="글을 불러오는 중…";
-  sb("/rest/v1/trade_posts?select=id,nick,uid,body,need,have,created_at&season=eq."+SEASON_NO+"&order=created_at.desc&limit=200")
-  .then(function(rows){bd.posts=rows||[];bd.loaded=Date.now();bdRender();bdBadge();if(editing)fillEdit();},function(e){if(!silent)$("bdSt").textContent=bdErrText(e);})
+  /* 공개 목록은 표가 아직 없거나 실패해도 게시판 글은 보이게 따로 받는다 */
+  var shares=sb("/rest/v1/card_shares?select=id,nick,uid,need,have,updated_at&season=eq."+SEASON_NO+"&order=updated_at.desc&limit=500").catch(function(){return null;});
+  Promise.all([sb("/rest/v1/trade_posts?select=id,nick,uid,body,need,have,created_at&season=eq."+SEASON_NO+"&order=created_at.desc&limit=200"),shares])
+  .then(function(r){bd.posts=r[0]||[];if(r[1])bd.shares=r[1];bd.loaded=Date.now();bdRender();bdBadge();if(editing)fillEdit();},function(e){if(!silent)$("bdSt").textContent=bdErrText(e);})
   .then(function(){bd.loading=false;});
 }
 function bdRender(){
@@ -1244,30 +1284,89 @@ function bdMatches(){
     return {p:p,mine:mine,get:mine?[]:(p.have||[]).filter(function(n){return inNeed[n];}),give:mine?[]:(p.need||[]).filter(function(n){return inHave[n];})};
   });
 }
-/* n번 카드를 가진 사람 (같은 UID 는 한 번만, 최신 글 기준) */
-function bdHolders(n){
-  var st=bdStore(), seen={}, out=[];
-  bd.posts.forEach(function(p){ if(st.mine[p.id]||(p.have||[]).indexOf(n)<0||seen[p.uid])return; seen[p.uid]=1; out.push(p); });
+/* 비교할 사람: 카드 공개한 사람 + 게시판에 글 쓴 사람. 같은 UID 는 한 사람으로, 공개가 있으면 공개(늘 최신)를, 없으면 최신 글을 쓴다. 나는 뺀다 */
+function bdPeople(){
+  var st=bdStore(), me={}, by={}, out=[], inNeed={}, inHave={};
+  if(st.uid)me[st.uid]=1; if(st.share&&st.share.uid)me[st.share.uid]=1;
+  bdMyNeed().forEach(function(n){inNeed[n]=1;}); bdMyHave().forEach(function(n){inHave[n]=1;});
+  bd.shares.forEach(function(x){ if((st.share&&x.id===st.share.id)||me[x.uid]||by[x.uid])return; by[x.uid]={nick:x.nick,uid:x.uid,have:x.have||[],need:x.need||[],kind:"공개",t:x.updated_at}; });
+  bd.posts.forEach(function(p){ if(st.mine[p.id]||me[p.uid]||by[p.uid])return; by[p.uid]={nick:p.nick,uid:p.uid,have:p.have||[],need:p.need||[],kind:"글",t:p.created_at}; });
+  Object.keys(by).forEach(function(u){var x=by[u]; x.get=x.have.filter(function(n){return inNeed[n];}); x.give=x.need.filter(function(n){return inHave[n];}); out.push(x);});
   return out;
 }
+/* n번 카드를 가진 사람 */
+function bdHolders(n){return bdPeople().filter(function(x){return x.have.indexOf(n)>=0;});}
 function bdRenderCards(){
-  var rows=[], people={};
-  bdMyNeed().forEach(function(n){var h=bdHolders(n); if(h.length){rows.push({n:n,h:h}); h.forEach(function(p){people[p.uid]=1;});}});
+  var ppl=bdPeople(), q=parseInt($("bdNo").value,10), rows=[], getters=0, givers=0;
+  ppl.forEach(function(x){if(x.get.length)getters++; if(x.give.length)givers++;});
+  bdMyNeed().forEach(function(n){var h=ppl.filter(function(x){return x.have.indexOf(n)>=0;}); if(h.length)rows.push({n:n,h:h});});
   var box=$("bdCards"), ul=$("bdCardList");
-  box.hidden=!rows.length; if(!rows.length)return;
-  $("bdCardsSum").textContent="내가 없는 카드 "+rows.length+"장을 가진 사람이 있어요 ("+Object.keys(people).length+"명)";
+  box.hidden=!getters&&!givers; if(box.hidden)return;
+  $("bdCardsSum").textContent=getters?"내가 없는 카드 "+rows.length+"장을 "+getters+"명이 가지고 있어요":"내 카드가 필요한 사람이 "+givers+"명 있어요";
+  if(!getters&&bd.view==="card")bd.view="person";
+  pressGroup($("bdView"),"aria-pressed",$("bdView").querySelector('[data-v="'+bd.view+'"]'));
   ul.replaceChildren();
-  rows.forEach(function(r){
-    var li=bdEl("li"), b=bdEl("button"); b.type="button";
-    var lab=bdEl("b",isGold(r.n)?"g":null,r.n+"번 · "+star(r.n)+"성"+(isGold(r.n)?" 골드":""));
-    b.append(lab,bdEl("span",null,r.h.map(function(p){return p.nick;}).join(", ")));
-    b.onclick=function(){bdShowCard(r.n);};
-    li.append(b); ul.append(li);
+  if(bd.view==="card"){
+    rows.filter(function(r){return !(q>0)||r.n===q;}).forEach(function(r){
+      var li=bdEl("li"), b=bdEl("button"); b.type="button";
+      var lab=bdEl("b",isGold(r.n)?"g":null,r.n+"번 · "+star(r.n)+"성"+(isGold(r.n)?" 골드":""));
+      b.append(lab,bdEl("span",null,r.h.map(function(x){return x.nick;}).join(", ")));
+      b.onclick=function(){bdShowCard(r.n);};
+      li.append(b); ul.append(li);
+    });
+    if(!ul.children.length)ul.append(bdEl("li","bd-st",q>0?q+"번을 가진 사람이 아직 없어요.":"내가 없는 카드를 가진 사람이 아직 없어요."));
+    return;
+  }
+  /* 사람별: 서로 주고받을 수 있는 장수(적은 쪽)가 많은 사람 먼저 */
+  ppl.filter(function(x){return (x.get.length||x.give.length)&&(!(q>0)||x.have.indexOf(q)>=0||x.need.indexOf(q)>=0);})
+  .sort(function(a,b){return (Math.min(b.get.length,b.give.length)-Math.min(a.get.length,a.give.length))||(b.get.length+b.give.length-a.get.length-a.give.length);})
+  .forEach(function(x){
+    var li=bdEl("li","person"), nm=bdEl("b",null,x.nick+" ");
+    nm.append(bdEl("small",null,"UID "+x.uid+" · "+x.kind)); li.append(nm);
+    if(x.get.length)li.append(bdEl("span","g","받을 카드 "+x.get.length+"장: "+x.get.join(", ")));
+    if(x.give.length)li.append(bdEl("span","v","줄 카드 "+x.give.length+"장: "+x.give.join(", ")));
+    var cp=bdEl("button",null,"UID 복사"); cp.type="button"; cp.onclick=function(){copyText(x.uid,"toast3","UID를 복사했어요");};
+    li.append(cp); ul.append(li);
   });
 }
 function bdShowCard(n){
-  $("bdNo").value=String(n); bd.tab="all"; pressGroup($("bdTab"),"aria-pressed",$("bdTab").querySelector('[data-v="all"]')); bdRender();
-  $("bdSt").scrollIntoView({block:"start",behavior:"smooth"});
+  $("bdNo").value=String(n); bd.tab="all"; bd.view="card"; pressGroup($("bdTab"),"aria-pressed",$("bdTab").querySelector('[data-v="all"]')); bdRender();
+  var box=$("bdCards"); if(!box.hidden){box.open=true; box.scrollIntoView({block:"start",behavior:"smooth"});} else $("bdSt").scrollIntoView({block:"start",behavior:"smooth"});
+}
+/* ---------- 내 카드 공개: 기기 열쇠로 내 줄만 고치고 지운다 ---------- */
+var shareT=null;
+function shareKey(){var a=new Uint8Array(32);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(b){return ("0"+b.toString(16)).slice(-2);}).join("");}
+function shareSig(){return JSON.stringify([bdMyNeed(),bdMyHave()]);}
+function shareQueue(){var st=bdStore(); if(!st.share||!st.share.on)return; clearTimeout(shareT); shareT=setTimeout(function(){shareSync(false);},4000);}
+function shareSync(force){
+  var st=bdStore(), sh=st.share; if(!sh||!sh.on)return Promise.resolve(false);
+  var sig=shareSig();
+  if(!force&&sh.id&&sig===sh.sig&&Date.now()-(sh.at||0)<86400000)return Promise.resolve(true);
+  return sb("/rest/v1/rpc/share_upsert",{p_key:sh.key,p_season:SEASON_NO,p_nick:sh.nick,p_uid:sh.uid,p_need:bdMyNeed(),p_have:bdMyHave()}).then(function(id){
+    var st2=bdStore(); if(!st2.share||st2.share.key!==sh.key)return true;
+    st2.share.id=id; st2.share.sig=sig; st2.share.at=Date.now(); st2.share.err=""; bdSave(st2); shareUI(); return true;
+  },function(e){
+    if(e&&e.message==="too_fast"){shareQueue();return true;}
+    var st2=bdStore(); if(st2.share){st2.share.err=bdErrText(e);bdSave(st2);} shareUI(); throw e;
+  });
+}
+function shareUI(){
+  var sh=bdStore().share, on=!!(sh&&sh.on), stx=$("shareSt");
+  $("shareBtn").setAttribute("aria-pressed",String(on)); $("shareLab").textContent=on?"켜짐":"꺼짐";
+  $("bdShare").classList.toggle("on",on);
+  stx.replaceChildren();
+  if(!on){stx.textContent="켜면 글을 안 써도 내 없는 카드·줄 수 있는 카드가 자동으로 등록돼서, 서로 맞는 사람을 찾을 수 있어요."; return;}
+  stx.append("공개 중: ",bdEl("b",null,sh.nick+" (UID "+sh.uid+")"),sh.err?" · "+sh.err:sh.at?" · "+bdAgo(new Date(sh.at).toISOString())+" 고침":" · 올리는 중…");
+}
+function shareOn(nick,uid){
+  var st=bdStore(); st.share={on:true,key:shareKey(),nick:nick,uid:uid}; st.nick=st.nick||nick; st.uid=st.uid||uid; bdSave(st); shareUI();
+  return shareSync(true).then(function(){toast("내 카드를 공개했어요","toast3");bd.loaded=0;bdLoad(true);},function(e){var s2=bdStore();s2.share=null;bdSave(s2);shareUI();throw (e&&e.message==="too_many")?new Error("share_too_many"):e;});
+}
+function shareOff(){
+  var st=bdStore(), sh=st.share; if(!sh)return;
+  sb("/rest/v1/rpc/share_delete",{p_key:sh.key}).then(function(){
+    var s2=bdStore(); s2.share=null; bdSave(s2); shareUI(); toast("공개를 껐어요. 등록이 지워졌어요","toast3"); bd.loaded=0; bdLoad(true);
+  },function(e){toast(bdErrText(e),"toast3");});
 }
 /* 마지막으로 게시판을 본 뒤 올라온, 내가 없는 카드를 가진 글 수 */
 function bdBadge(){
@@ -1303,7 +1402,7 @@ function openBoard(write){
   if(!$("bdUid").value)$("bdUid").value=st.uid||"";
   if(write){$("bdWrite").open=true; if(write===true)bdFill(); else $("bdBody").value=write;}
   $("bdErr").textContent="";
-  st.seen=Date.now(); bdSave(st);
+  st.seen=Date.now(); bdSave(st); shareUI();
   if(!$("board").open)$("board").showModal();
   bdBadge();
   if(!bd.loaded||Date.now()-bd.loaded>30000)bdLoad(); else bdRender();
@@ -1313,6 +1412,22 @@ function bindBoard(){
   $("toBoard").addEventListener("click",function(){var t=$("out").value.trim();$("gen").close();openBoard(t||true);});
   $("boardClose").addEventListener("click",function(){$("board").close();});
   $("bdFill").addEventListener("click",bdFill);
+  $("bdView").addEventListener("click",function(e){var b=e.target.closest("[data-v]");if(!b)return;bd.view=b.dataset.v;bdRenderCards();});
+  $("shareBtn").addEventListener("click",function(){
+    var st=bdStore();
+    if(st.share&&st.share.on){ if(confirm("내 카드 공개를 끌까요? 등록이 바로 지워져요."))shareOff(); return; }
+    var f=$("shareForm"); f.hidden=!f.hidden; $("shErr").textContent="";
+    if(!f.hidden){ if(!$("shNick").value)$("shNick").value=st.nick||$("bdNick").value||""; if(!$("shUid").value)$("shUid").value=st.uid||$("bdUid").value||""; $("shNick").focus(); }
+  });
+  $("shCancel").addEventListener("click",function(){$("shareForm").hidden=true;});
+  ["shNick","shUid"].forEach(function(id){$(id).addEventListener("input",function(){$("shErr").textContent="";});});
+  $("shareForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var nick=$("shNick").value.trim(), uid=$("shUid").value.trim(), err=$("shErr");
+    err.textContent=!nick?"닉네임을 적어 주세요.":!uid?"UID를 적어 주세요.":""; if(err.textContent)return;
+    var btn=$("shGo"); btn.disabled=true; btn.textContent="공개하는 중…";
+    shareOn(nick,uid).then(function(){$("shareForm").hidden=true;},function(e2){err.textContent=bdErrText(e2);}).then(function(){btn.disabled=false;btn.textContent="공개하기";});
+  });
   $("edWho").addEventListener("click",function(){var n=editing&&editing.n;if(!n)return;closeEdit();openBoard(false);bdShowCard(n);});
   $("bdReload").addEventListener("click",function(){bdLoad();});
   $("bdNo").addEventListener("input",function(){this.value=this.value.replace(/\D/g,"");bdRender();});
@@ -1403,6 +1518,8 @@ artLoadAll().then(renderSets,function(){});
 if(S.opt.ocrUsed)setTimeout(function(){loadOcr().catch(function(){});},1500);
 /* 게시판 글을 조용히 받아 와서, 내가 없는 카드를 가진 새 글 수를 게시판 단추에 표시 */
 setTimeout(function(){bdLoad(true);},800);
+/* 공개를 켠 사람은 열 때마다 하루에 한 번 갱신해서 14일 자동 내림을 막는다 */
+setTimeout(function(){shareSync(false).catch(function(){});},1500);
 if(!storeOK)$("storeBanner").hidden=false;
 })();
 </script>
