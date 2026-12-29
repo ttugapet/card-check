@@ -34,7 +34,11 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 
 /* 머리띠 */
 .top{background:var(--red);color:#fff}
-.top .wrap{padding:14px 16px 12px}
+.top .wrap{padding:14px 16px 12px;display:flex;align-items:center;gap:10px}
+.top-t{flex:1;min-width:0}
+.boardbtn{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:0 12px;border:1.5px solid rgba(255,255,255,.7);border-radius:999px;color:#fff;font-size:14px;font-weight:800;white-space:nowrap}
+.boardbtn svg.i{width:17px;height:17px}
+.boardbtn:active{background:rgba(255,255,255,.15)}
 .top h1{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
 .top .sum{font-size:14px;color:#fff;margin-top:2px}
 .top .sum b{color:#fff;font-weight:800}
@@ -219,6 +223,45 @@ dialog[open]{animation:up .32s var(--ease)}
 .imp-hs.holo{background:var(--holo-band);border:1.5px solid var(--ink)}
 .imp-hs.seal{border:1.5px solid var(--ink)}
 .imp-hs svg{width:11px;height:11px;fill:#fff;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+/* 교환 게시판 */
+.bd-write{border:1.5px solid var(--rule-2);border-radius:12px;background:#fff}
+.bd-write summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;padding:0 14px;font-weight:800;color:var(--red-deep)}
+.bd-write summary::-webkit-details-marker{display:none}
+.bd-write summary::before{content:"+";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:17px;line-height:1}
+.bd-write[open] summary::before{content:"−"}
+.bd-form{display:grid;gap:12px;padding:0 14px 14px}
+.bd-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bd-form input[type=password]{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:10px;background:#fff;font-size:15px}
+.bd-form input[type=password]:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px var(--red-soft)}
+.bd-form .fld>span{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#bdBody{min-height:150px;font-size:14px;line-height:1.6;resize:vertical}
+.bd-fill{font-size:12px;font-weight:700;color:var(--blue);min-height:32px;padding:0 2px}
+.bd-help{font-size:12px;color:var(--ink-2)}
+.bd-err{font-size:13px;font-weight:700;color:var(--red-deep)}
+.bd-err:empty{display:none}
+.bd-filter{display:grid;gap:8px}
+.bd-search{display:flex;gap:8px}
+.bd-search input{flex:1}
+.bd-st{font-size:13px;color:var(--ink-2)}
+.bd-list{list-style:none;display:grid;gap:10px}
+.bd-post{border:1.5px solid var(--rule-2);border-radius:12px;background:#fff;padding:12px;display:grid;gap:8px}
+.bd-post.mine{border-color:var(--ink)}
+.bd-who{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.bd-who b{font-size:16px;font-weight:800}
+.bd-who .uid{font-size:13px;color:var(--ink-2)}
+.bd-who time{margin-left:auto;font-size:12px;color:var(--ink-2)}
+.bd-tag{font-size:11px;font-weight:800;color:#fff;background:var(--ink);border-radius:999px;padding:1px 7px}
+.bd-hit{font-size:13px;font-weight:700;border-radius:8px;padding:6px 9px}
+.bd-hit.have{background:var(--red-soft);color:var(--red-deep)}
+.bd-hit.need{background:#e6edfb;color:#1f3f8f}
+.bd-body{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6;max-height:9.6em;overflow:hidden}
+.bd-post.full .bd-body{max-height:none}
+.bd-act{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.bd-act button{min-height:36px;padding:0 12px;border:1.5px solid var(--rule-2);border-radius:999px;font-size:13px;font-weight:700;color:var(--ink)}
+.bd-more{justify-self:start;min-height:32px;font-size:13px;font-weight:700;color:var(--blue);margin-top:-4px}
+.bd-act .rep{margin-left:auto;color:var(--ink-2)}
+.bd-del{display:flex;gap:6px;width:100%}
+.bd-del input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;font-size:14px;background:#fff}
 @keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 dialog::backdrop{background:rgba(40,10,12,.45)}
 .sheet-h{position:sticky;top:0;background:var(--red);color:#fff;display:flex;align-items:center;padding:12px 8px 12px 16px;z-index:1}
@@ -231,7 +274,8 @@ dialog::backdrop{background:rgba(40,10,12,.45)}
 .chips button{min-width:48px;min-height:38px;padding:0 12px;border:1.5px solid var(--line);border-radius:999px;font-weight:800;font-size:14px;color:var(--ink-2);background:#fff}
 .chips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
 .sheet-act{position:sticky;bottom:0;background:var(--paper);padding:10px 0 calc(4px + env(safe-area-inset-bottom));margin-bottom:calc(-16px - env(safe-area-inset-bottom));border-top:1px solid var(--rule-2)}
-.sheet-act .btn{flex:1}
+.sheet-act .btn{flex:1;min-width:0;padding:0 10px}
+#gen .sheet-act{flex-wrap:nowrap}
 #out{min-height:170px;font-size:14px;line-height:1.6;resize:vertical}
 .outmeta{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2)}
 .toast{position:fixed;left:50%;bottom:calc(var(--foot-h) + 24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .3s var(--ease);z-index:30;max-width:calc(100% - 32px);text-align:center}
@@ -239,6 +283,11 @@ dialog::backdrop{background:rgba(40,10,12,.45)}
 dialog .toast{bottom:24px}
 body.editing .toast{bottom:calc(var(--edit-h,190px) + 16px + env(safe-area-inset-bottom))}
 
+/* 제목 옆 게시판 단추가 들어가게 보통 휴대폰 폭에서는 제목을 조금 줄인다 */
+@media (max-width:439px){
+  .top h1{font-size:19px}
+  .boardbtn{padding:0 10px;font-size:13px}
+}
 /* 좁은 휴대폰(360px 등)에서 윗줄이 넘치지 않게 */
 @media (max-width:389px){
   .mode{gap:5px;padding:6px 10px 8px}
@@ -261,8 +310,11 @@ body.editing .toast{bottom:calc(var(--edit-h,190px) + 16px + env(safe-area-inset
 
 <header class="top">
   <div class="wrap">
-    <h1>뚜까펫 시즌 4 카드 체크</h1>
-    <p class="sum num" id="sum"></p>
+    <div class="top-t">
+      <h1>뚜까펫 시즌 4 카드 체크</h1>
+      <p class="sum num" id="sum"></p>
+    </div>
+    <button class="boardbtn" id="openBoard"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>교환 게시판</button>
   </div>
 </header>
 
@@ -431,6 +483,7 @@ body.editing .toast{bottom:calc(var(--edit-h,190px) + 16px + env(safe-area-inset
     </div>
     <div class="btns sheet-act">
       <button class="btn pri" id="copy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>복사하기</button>
+      <button class="btn sec" id="toBoard"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>게시판에</button>
       <button class="btn sec" id="share" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>보내기</button>
     </div>
   </div>
@@ -442,6 +495,44 @@ body.editing .toast{bottom:calc(var(--edit-h,190px) + 16px + env(safe-area-inset
     <button class="iconbtn" id="artClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
   <div class="sheet-b art-view"><div id="artBox"></div></div>
+</dialog>
+<dialog id="board" aria-labelledby="boardH">
+  <div class="sheet-h">
+    <h2 id="boardH">교환 게시판</h2>
+    <button class="iconbtn" id="boardClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="sheet-b">
+    <details class="bd-write" id="bdWrite">
+      <summary>글 쓰기</summary>
+      <form id="bdForm" class="bd-form" novalidate>
+        <div class="bd-two">
+          <label class="fld"><span>닉네임</span><input type="text" id="bdNick" maxlength="20" autocomplete="nickname" required></label>
+          <label class="fld"><span>UID</span><input type="text" id="bdUid" maxlength="30" autocomplete="off" required></label>
+        </div>
+        <label class="fld"><span>본문 <button type="button" class="bd-fill" id="bdFill">내 체크로 다시 채우기</button></span>
+          <textarea id="bdBody" maxlength="2000" spellcheck="false" required></textarea>
+        </label>
+        <label class="fld"><span>삭제 비밀번호 (4자 이상, 글 지울 때 써요)</span><input type="password" id="bdPw" maxlength="30" autocomplete="new-password" required></label>
+        <p class="bd-help">글은 7일 동안 보여요. 이 기기에서 올린 글은 비밀번호 없이 지울 수 있어요. 올리면 누구나 볼 수 있어요.</p>
+        <p class="bd-err" id="bdErr" role="alert"></p>
+        <button class="btn pri" id="bdPost" type="submit">올리기</button>
+      </form>
+    </details>
+    <div class="bd-filter">
+      <div class="chips" id="bdTab" role="group" aria-label="글 거르기">
+        <button data-v="all" aria-pressed="true">전체</button>
+        <button data-v="have" aria-pressed="false">내가 없는 카드 있음</button>
+        <button data-v="need" aria-pressed="false">내 카드 필요</button>
+      </div>
+      <div class="bd-search">
+        <input type="text" id="bdNo" inputmode="numeric" maxlength="3" placeholder="카드 번호" aria-label="카드 번호로 찾기">
+        <button class="iconbtn" id="bdReload" aria-label="새로 고침"><svg class="i" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button>
+      </div>
+    </div>
+    <p class="bd-st" id="bdSt" role="status"></p>
+    <ol class="bd-list" id="bdList"></ol>
+  </div>
+  <div class="toast" id="toast3" role="status"></div>
 </dialog>
 <dialog id="imp" aria-labelledby="impH">
   <div class="sheet-h">
@@ -771,7 +862,7 @@ function syncGenUI(){
 }
 function copyText(t,toastId,msg){
   function ok(){toast(msg||"복사했어요. 붙여 넣으세요!",toastId);}
-  function fallback(){ var ta=document.createElement("textarea"); ta.value=t; ta.setAttribute("readonly",""); ta.style.position="fixed"; ta.style.opacity="0"; (toastId==="toast2"?$("gen"):document.body).appendChild(ta); ta.select(); var r=false; try{r=document.execCommand("copy");}catch(e){} ta.remove(); r?ok():toast("복사가 안 됐어요. 글을 길게 눌러 직접 복사해 주세요.",toastId); }
+  function fallback(){ var ta=document.createElement("textarea"); ta.value=t; ta.setAttribute("readonly",""); ta.style.position="fixed"; ta.style.opacity="0"; (toastId==="toast2"?$("gen"):toastId==="toast3"?$("board"):document.body).appendChild(ta); ta.select(); var r=false; try{r=document.execCommand("copy");}catch(e){} ta.remove(); r?ok():toast("복사가 안 됐어요. 글을 길게 눌러 직접 복사해 주세요.",toastId); }
   if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok,fallback);}else fallback();
 }
 var tT=null;
@@ -1046,6 +1137,127 @@ function applyImport(){
 
 /* ---------- 이벤트 ---------- */
 function pressGroup(el,attr,val){[].forEach.call(el.children,function(x){x.setAttribute(attr,String(x===val));});}
+/* ---------- 교환 게시판 (Supabase) ----------
+   공개 키로는 최근 7일 글 읽기와 함수 3개(post_trade, delete_trade, report_trade)만 된다.
+   글 내용은 남이 쓴 것이므로 화면에 넣을 때 textContent 로만 넣는다 (innerHTML 금지). */
+var SB_URL="https://yyaravlbdnoruunungeh.supabase.co", SB_KEY="sb_publishable_hLa9_8k-Sz9PiozbW4QAPA_Yvq-sQTI", SEASON_NO=4;
+var BKEY="ttuka-board", bd={posts:[],tab:"all",loading:false,loaded:0};
+function bdStore(){try{var o=JSON.parse(localStorage.getItem(BKEY)||"{}");o.mine=o.mine||{};return o;}catch(e){return {mine:{}};}}
+function bdSave(o){try{localStorage.setItem(BKEY,JSON.stringify(o));}catch(e){}}
+function sb(path,body){
+  var opt={headers:{apikey:SB_KEY}};
+  if(body!==undefined){opt.method="POST";opt.headers["Content-Type"]="application/json";opt.body=JSON.stringify(body);}
+  return fetch(SB_URL+path,opt).then(function(r){
+    return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null;}catch(e){}
+      if(!r.ok){var err=new Error((j&&j.message)||("http_"+r.status));throw err;}
+      return j;});
+  });
+}
+var BD_ERR={too_fast:"방금 올렸어요. 2분 뒤에 다시 올려 주세요.",too_many:"하루에 10번까지 올릴 수 있어요.",bad_nick:"닉네임을 1~20자로 적어 주세요.",bad_uid:"UID를 1~30자로 적어 주세요.",bad_body:"본문을 1~2000자로 적어 주세요.",bad_pw:"삭제 비밀번호를 4~30자로 적어 주세요.",bad_cards:"카드 번호가 이상해요. 새로 고친 뒤 다시 해 주세요."};
+function bdErrText(e){var m=e&&e.message||"";return BD_ERR[m]||"게시판에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.";}
+function bdEl(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function bdMyNeed(){var a=[];for(var n=1;n<=N;n++)if(!K(n))a.push(n);return a;}
+function bdMyHave(){var a=[];for(var n=1;n<=N;n++)if(tradable(n))a.push(n);return a;}
+function bdAgo(iso){var m=Math.max(0,Math.round((Date.now()-new Date(iso).getTime())/60000));
+  return m<1?"방금":m<60?m+"분 전":m<1440?Math.floor(m/60)+"시간 전":Math.floor(m/1440)+"일 전";}
+function bdLoad(){
+  if(bd.loading)return; bd.loading=true; $("bdSt").textContent="글을 불러오는 중…";
+  sb("/rest/v1/trade_posts?select=id,nick,uid,body,need,have,created_at&season=eq."+SEASON_NO+"&order=created_at.desc&limit=200")
+  .then(function(rows){bd.posts=rows||[];bd.loaded=Date.now();bdRender();},function(e){$("bdSt").textContent=bdErrText(e);})
+  .then(function(){bd.loading=false;});
+}
+function bdRender(){
+  var list=$("bdList"), st=bdStore(), any=false;
+  var myNeed=bdMyNeed(), myHave=bdMyHave(), q=parseInt($("bdNo").value,10);
+  var inNeed={},inHave={}; myNeed.forEach(function(n){inNeed[n]=1;}); myHave.forEach(function(n){inHave[n]=1;});
+  var shown=bd.posts.map(function(p){
+    return {p:p,get:(p.have||[]).filter(function(n){return inNeed[n];}),give:(p.need||[]).filter(function(n){return inHave[n];})};
+  }).filter(function(x){
+    if(bd.tab==="have"&&!x.get.length)return false;
+    if(bd.tab==="need"&&!x.give.length)return false;
+    if(q>0&&(x.p.have||[]).indexOf(q)<0&&(x.p.need||[]).indexOf(q)<0)return false;
+    return true;
+  });
+  if(bd.tab!=="all")shown.sort(function(a,b){var ka=bd.tab==="have"?a.get.length:a.give.length,kb=bd.tab==="have"?b.get.length:b.give.length;return kb-ka;});
+  list.replaceChildren();
+  shown.forEach(function(x){
+    var p=x.p, li=bdEl("li","bd-post"), mine=st.mine[p.id];
+    if(mine)li.classList.add("mine");
+    var who=bdEl("div","bd-who");
+    who.append(bdEl("b",null,p.nick),bdEl("span","uid num","UID "+p.uid));
+    if(mine)who.append(bdEl("span","bd-tag","내 글"));
+    var tm=bdEl("time",null,bdAgo(p.created_at)); tm.dateTime=p.created_at; who.append(tm);
+    li.append(who);
+    if(x.get.length)li.append(bdEl("p","bd-hit have","내가 없는 카드 "+x.get.length+"장: "+x.get.join(", ")));
+    if(x.give.length)li.append(bdEl("p","bd-hit need","이 사람이 찾는 내 카드 "+x.give.length+"장: "+x.give.join(", ")));
+    var body=bdEl("p","bd-body",p.body); li.append(body);
+    var act=bdEl("div","bd-act");
+    var more=bdEl("button","bd-more","펼치기"); more.type="button"; more.hidden=true; li.append(more);
+    more.onclick=function(){var f=li.classList.toggle("full");more.textContent=f?"접기":"펼치기";};
+    var cp=bdEl("button",null,"UID 복사"); cp.type="button"; cp.onclick=function(){copyText(p.uid,"toast3","UID를 복사했어요");};
+    var cb=bdEl("button",null,"글 복사"); cb.type="button"; cb.onclick=function(){copyText(p.body,"toast3","글을 복사했어요");};
+    var del=bdEl("button",null,"지우기"); del.type="button"; del.onclick=function(){bdAskDelete(p,li,act);};
+    var rep=bdEl("button","rep","신고"); rep.type="button"; rep.onclick=function(){bdReport(p,rep);};
+    act.append(cp,cb,del); if(!mine)act.append(rep);
+    li.append(act); list.append(li);
+    requestAnimationFrame(function(){if(body.scrollHeight>body.clientHeight+2)more.hidden=false;});
+    any=true;
+  });
+  var total=bd.posts.length;
+  $("bdSt").textContent=!total?"최근 7일 동안 올라온 글이 없어요. 첫 글을 올려 보세요.":
+    any?(bd.tab==="all"&&!(q>0)?"최근 7일 글 "+total+"개":"맞는 글 "+shown.length+"개 (전체 "+total+"개)"):"맞는 글이 없어요. (전체 "+total+"개)";
+}
+function bdAskDelete(p,li,act){
+  var st=bdStore();
+  if(st.mine[p.id]){ if(confirm("이 글을 지울까요?"))bdDelete(p.id,st.mine[p.id]); return; }
+  if(li.querySelector(".bd-del"))return;
+  var row=bdEl("div","bd-del"), pw=bdEl("input"); pw.type="password"; pw.placeholder="삭제 비밀번호"; pw.setAttribute("aria-label","삭제 비밀번호"); pw.maxLength=30;
+  var ok=bdEl("button",null,"지우기"); ok.type="button";
+  ok.onclick=function(){if(pw.value)bdDelete(p.id,pw.value);};
+  pw.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();ok.click();}});
+  row.append(pw,ok); act.append(row); pw.focus();
+}
+function bdDelete(id,pw){
+  sb("/rest/v1/rpc/delete_trade",{p_id:id,p_pw:pw}).then(function(r){
+    if(r===true){var st=bdStore();delete st.mine[id];bdSave(st);bd.posts=bd.posts.filter(function(p){return p.id!==id;});bdRender();toast("글을 지웠어요","toast3");}
+    else toast("비밀번호가 맞지 않아요","toast3");
+  },function(e){toast(bdErrText(e),"toast3");});
+}
+function bdReport(p,btn){
+  if(!confirm(p.nick+" 님의 글을 신고할까요? 신고가 3번 쌓이면 글이 숨겨져요."))return;
+  sb("/rest/v1/rpc/report_trade",{p_id:p.id}).then(function(r){btn.disabled=true;btn.textContent=r?"신고함":"이미 신고함";},function(e){toast(bdErrText(e),"toast3");});
+}
+function bdFill(){var t=makeText();$("bdBody").value=t;}
+function openBoard(write){
+  var st=bdStore();
+  if(!$("bdNick").value)$("bdNick").value=st.nick||"";
+  if(!$("bdUid").value)$("bdUid").value=st.uid||"";
+  if(write){$("bdWrite").open=true; if(write===true)bdFill(); else $("bdBody").value=write;}
+  $("bdErr").textContent="";
+  if(!$("board").open)$("board").showModal();
+  if(!bd.loaded||Date.now()-bd.loaded>30000)bdLoad(); else bdRender();
+}
+function bindBoard(){
+  $("openBoard").addEventListener("click",function(){openBoard(false);});
+  $("toBoard").addEventListener("click",function(){var t=$("out").value.trim();$("gen").close();openBoard(t||true);});
+  $("boardClose").addEventListener("click",function(){$("board").close();});
+  $("bdFill").addEventListener("click",bdFill);
+  $("bdReload").addEventListener("click",function(){bdLoad();});
+  $("bdNo").addEventListener("input",function(){this.value=this.value.replace(/\D/g,"");bdRender();});
+  $("bdTab").addEventListener("click",function(e){var b=e.target.closest("[data-v]");if(!b)return;bd.tab=b.dataset.v;pressGroup(this,"aria-pressed",b);bdRender();});
+  $("bdForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var nick=$("bdNick").value.trim(), uid=$("bdUid").value.trim(), body=$("bdBody").value.trim(), pw=$("bdPw").value, err=$("bdErr");
+    err.textContent= !nick?"닉네임을 적어 주세요.": !uid?"UID를 적어 주세요.": !body?"본문을 적어 주세요.": pw.length<4?"삭제 비밀번호를 4자 이상 적어 주세요.":"";
+    if(err.textContent)return;
+    var btn=$("bdPost"); btn.disabled=true; btn.textContent="올리는 중…";
+    sb("/rest/v1/rpc/post_trade",{p_season:SEASON_NO,p_nick:nick,p_uid:uid,p_body:body,p_need:bdMyNeed(),p_have:bdMyHave(),p_pw:pw}).then(function(id){
+      var st=bdStore(); st.nick=nick; st.uid=uid; st.mine[id]=pw; bdSave(st);
+      $("bdPw").value=""; $("bdWrite").open=false; toast("올렸어요","toast3"); bd.loaded=0; bdLoad();
+    },function(e){err.textContent=bdErrText(e);}).then(function(){btn.disabled=false;btn.textContent="올리기";});
+  });
+}
+
 function bind(){
   $("tabs").addEventListener("click",function(e){var b=e.target.closest("[data-tab]");if(!b)return;tab=b.dataset.tab;pressGroup(this,"aria-pressed",b);closeEdit(true);renderSets();});
   $("quickBtn").addEventListener("click",function(){S.opt.quick=!S.opt.quick;save();syncQuick();toast(S.opt.quick?"바로 체크 켬":"바로 체크 끔");});
@@ -1113,7 +1325,7 @@ function bind(){
   $("wipe").addEventListener("click",function(){if(!confirm("장수·홀로·밀봉 체크와 카드 메모를 모두 지울까요?\n(장수·홀로·밀봉은 되돌리기로 복구할 수 있지만, 메모는 복구되지 않아요)"))return;var batch=[];for(var n=1;n<=N;n++)if(K(n))batch.push(snap(n));S.k={};S.h={};S.s={};S.memo={};if(batch.length)pushUndo(batch);save();renderSets();toast("모두 지웠어요");});
 }
 
-build(); bindCells(); bind(); syncQuick(); renderSets();
+build(); bindCells(); bind(); bindBoard(); syncQuick(); renderSets();
 artLoadAll().then(renderSets,function(){});
 /* 사진 넣기를 써 본 사람은 페이지가 뜬 뒤 도구를 미리 준비 (두 번째부터는 기기에 저장된 파일이라 데이터 거의 안 씀) */
 if(S.opt.ocrUsed)setTimeout(function(){loadOcr().catch(function(){});},1500);
