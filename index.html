@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#c8373c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="카드 체크">
 <title>뚜까펫 시즌 카드 체크</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c8373c'/%3E%3Crect x='19' y='12' width='26' height='40' rx='13' fill='%231b1b1f' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
 <style>
@@ -265,6 +270,27 @@ dialog[open]{animation:up .32s var(--ease)}
 .bd-ppl button{display:inline-flex;align-items:baseline;gap:5px;min-height:36px;padding:7px 11px;border:1.5px solid var(--rule-2);border-radius:999px;background:#fff;font-size:13px;font-weight:800;color:var(--ink);text-align:left}
 .bd-ppl button small{font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .bd-tag.both{background:var(--red)}
+/* 카드 희귀도 */
+.bd-rare{border:1.5px solid var(--rule-2);border-radius:12px;background:#fff}
+.bd-rare summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;padding:8px 14px;font-weight:800;font-size:14px;color:var(--ink)}
+.bd-rare summary::-webkit-details-marker{display:none}
+.bd-rare summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s var(--ease);flex:none}
+.bd-rare[open] summary::after{transform:rotate(-135deg)}
+.bd-rare-list{list-style:none;padding:0 10px 10px;display:grid}
+.bd-rare-list li{display:grid;grid-template-columns:22px 64px 1fr auto;gap:8px;align-items:center;min-height:40px;border-top:1px solid var(--rule);font-size:13px}
+.bd-rare-list li:first-child{border-top:0}
+.bd-rare-list .rk{color:var(--ink-2);font-weight:700;text-align:right}
+.bd-rare-list .nm{font-weight:800;font-size:14px;line-height:1.2}
+.bd-rare-list .nm small{display:block;font-size:11px;font-weight:700;color:var(--ink-2)}
+.bd-rare-list .nm.g,.bd-rare-list .nm.g small{color:var(--gold-deep)}
+.bd-rare-list .bar{height:8px;border-radius:4px;background:var(--wash);overflow:hidden}
+.bd-rare-list .bar i{display:block;height:100%;background:var(--red)}
+.bd-rare.spare .bar i{background:#2f5fd0}
+.bd-rare-list .ct{text-align:right;white-space:nowrap}
+.bd-rare-list .ct b{font-weight:800}
+.bd-rare-list .me{display:block;font-size:11px;font-weight:700;color:var(--ink-2)}
+.bd-rare-list .me.miss{color:var(--red-deep)}
+.bd-rare-list .me.spare{color:#1f3f8f}
 .bd-share{border:1.5px solid var(--rule-2);border-radius:12px;background:#fff;padding:10px 14px;display:grid;gap:8px}
 .bd-share.on{border-color:var(--ink)}
 .bd-share-h{display:flex;align-items:center;gap:8px}
@@ -424,6 +450,15 @@ body.editing .toast{bottom:calc(var(--edit-h,190px) + 16px + env(safe-area-inset
       <div class="dbody">
         <p>번호별 성급과 골드 표시는 뚜까이드 시즌 카드 표(12월 29일)를 옮겼어요(팬 사이트 앨범 자료와도 같음). 24번만 게임 화면대로 2성으로 고쳤어요. 게임과 다른 칸이 있으면 고쳐 주세요.</p>
         <div class="btns"><button class="btn sec" id="starStart">고치기 시작</button><button class="btn warn" id="starReset">처음대로</button></div>
+      </div>
+    </details>
+
+    <details id="installTools">
+      <summary>홈 화면에 앱으로 설치</summary>
+      <div class="dbody">
+        <p>홈 화면에 설치하면 앱처럼 바로 열리고, 인터넷이 안 될 때도 열려요. 아이폰은 설치해 두면 체크 기록이 지워질 걱정이 줄어요.</p>
+        <p id="instHow"></p>
+        <div class="btns"><button class="btn pri" id="instBtn" hidden>설치하기</button></div>
       </div>
     </details>
 
@@ -597,6 +632,15 @@ body.editing .toast{bottom:calc(var(--edit-h,190px) + 16px + env(safe-area-inset
       </div>
       <p class="bd-help bd-view-help" id="bdViewHelp">이름을 누르면 UID가 복사돼요.</p>
       <ul id="bdCardList"></ul>
+    </details>
+    <details class="bd-rare" id="bdRare" hidden>
+      <summary id="bdRareSum">카드 희귀도</summary>
+      <div class="chips bd-view" id="bdRareTab" role="group" aria-label="순서">
+        <button data-v="miss" aria-pressed="true">없는 사람 많은 순</button>
+        <button data-v="spare" aria-pressed="false">남는 사람 많은 순</button>
+      </div>
+      <p class="bd-help bd-view-help" id="bdRareHelp"></p>
+      <ol class="bd-rare-list" id="bdRareList"></ol>
     </details>
     <p class="bd-st" id="bdSt" role="status"></p>
     <ol class="bd-list" id="bdList"></ol>
@@ -1253,7 +1297,7 @@ function bdRender(){
   /* 서로 교환: 주고받을 수 있는 장수가 많은(적은 쪽 기준) 사람 먼저 */
   function score(x){return bd.tab==="both"?Math.min(x.get.length,x.give.length)*1000+x.get.length+x.give.length:bd.tab==="have"?x.get.length:x.give.length;}
   if(bd.tab!=="all")shown.sort(function(a,b){return score(b)-score(a);});
-  bdRenderCards();
+  bdRenderCards(); bdRenderRare();
   list.replaceChildren();
   shown.forEach(function(x){
     var p=x.p, li=bdEl("li","bd-post"), mine=st.mine[p.id];
@@ -1354,6 +1398,38 @@ function bdShowCard(n,view){
   $("bdNo").value=String(n); bd.tab="all"; bd.view=view||"card"; pressGroup($("bdTab"),"aria-pressed",$("bdTab").querySelector('[data-v="all"]')); bdRender();
   var box=$("bdCards"); if(!box.hidden){box.open=true; box.scrollIntoView({block:"start",behavior:"smooth"});} else $("bdSt").scrollIntoView({block:"start",behavior:"smooth"});
 }
+/* ---------- 카드 희귀도: 공개한 사람 + 글 올린 사람(같은 UID 는 한 번, 나도 포함) ---------- */
+var rareTab="miss";
+function bdEveryone(){
+  var by={}, out=[];
+  bd.shares.forEach(function(x){ if(!by[x.uid])by[x.uid]={need:x.need||[],have:x.have||[]}; });
+  bd.posts.forEach(function(p){ if(!by[p.uid])by[p.uid]={need:p.need||[],have:p.have||[]}; });
+  Object.keys(by).forEach(function(u){out.push(by[u]);});
+  return out;
+}
+function bdRenderRare(){
+  var all=bdEveryone(), P=all.length, box=$("bdRare"), ol=$("bdRareList");
+  box.hidden=P<2; if(box.hidden)return;
+  var cnt=[]; for(var n=1;n<=N;n++)cnt[n]=0;
+  all.forEach(function(x){ (rareTab==="miss"?x.need:x.have).forEach(function(n){ if(n>=1&&n<=N)cnt[n]++; }); });
+  var rows=[]; for(var m=1;m<=N;m++)if(cnt[m])rows.push(m);
+  rows.sort(function(a,b){return (cnt[b]-cnt[a])||(star(b)-star(a))||(a-b);});
+  $("bdRareSum").textContent="카드 희귀도 ("+P+"명 기준)";
+  box.classList.toggle("spare",rareTab==="spare");
+  pressGroup($("bdRareTab"),"aria-pressed",$("bdRareTab").querySelector('[data-v="'+rareTab+'"]'));
+  $("bdRareHelp").textContent=(rareTab==="miss"?"이 카드가 없는 사람 수예요. 위에 있을수록 귀한 카드예요.":"이 카드가 남는 사람 수예요. 위에 있을수록 구하기 쉬워요.")+(P<10?" 아직 "+P+"명뿐이라 참고만 하세요.":"");
+  ol.replaceChildren();
+  rows.slice(0,20).forEach(function(n,i){
+    var li=bdEl("li"), g=isGold(n);
+    var nm=bdEl("span","nm"+(g?" g":""),n+"번"); nm.append(bdEl("small",null,star(n)+"성"+(g?" 골드":"")));
+    var bar=bdEl("span","bar"), fill=bdEl("i"); fill.style.width=Math.round(cnt[n]/P*100)+"%"; bar.append(fill);
+    var ct=bdEl("span","ct"), b=bdEl("b",null,String(cnt[n])); ct.append(b,"/"+P+"명");
+    var mine=!K(n)?["miss","나: 없음"]:tradable(n)?["spare","나: 남음"]:["","나: 있음"];
+    ct.append(bdEl("span","me "+mine[0],mine[1]));
+    li.setAttribute("aria-label",n+"번 "+star(n)+"성"+(g?" 골드":"")+", "+P+"명 중 "+cnt[n]+"명이 "+(rareTab==="miss"?"없음":"남음")+", "+mine[1]);
+    li.append(bdEl("span","rk",String(i+1)),nm,bar,ct); ol.append(li);
+  });
+}
 /* ---------- 내 카드 공개: 기기 열쇠로 내 줄만 고치고 지운다 ---------- */
 var shareT=null;
 function shareKey(){var a=new Uint8Array(32);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(b){return ("0"+b.toString(16)).slice(-2);}).join("");}
@@ -1432,11 +1508,31 @@ function openBoard(write){
   bdBadge();
   if(!bd.loaded||Date.now()-bd.loaded>30000)bdLoad(); else bdRender();
 }
+/* ---------- 홈 화면 설치(PWA) ---------- */
+var instEvt=null;
+function isStandalone(){return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;}
+function instUI(){
+  var how=$("instHow"), ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  $("instBtn").hidden=!instEvt||isStandalone();
+  how.textContent=isStandalone()?"지금 설치된 앱으로 열려 있어요.":instEvt?"[설치하기]를 누르면 홈 화면에 생겨요.":
+    ios?"사파리 아래쪽 공유 단추(네모에 화살표)를 누르고 [홈 화면에 추가]를 고르세요.":"브라우저 메뉴(점 세 개)에서 [홈 화면에 추가] 또는 [앱 설치]를 고르세요.";
+}
+function keepData(){ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){}); }
+function bindInstall(){
+  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();instEvt=e;instUI();});
+  window.addEventListener("appinstalled",function(){instEvt=null;instUI();keepData();toast("홈 화면에 설치했어요");});
+  $("instBtn").addEventListener("click",function(){ if(!instEvt)return; instEvt.prompt(); instEvt.userChoice.then(function(){instEvt=null;instUI();},function(){}); });
+  instUI();
+  if(isStandalone())keepData();
+  if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))
+    window.addEventListener("load",function(){navigator.serviceWorker.register("./sw.js").catch(function(){});});
+}
 function bindBoard(){
   $("openBoard").addEventListener("click",function(){openBoard(false);});
   $("toBoard").addEventListener("click",function(){var t=$("out").value.trim();$("gen").close();openBoard(t||true);});
   $("boardClose").addEventListener("click",function(){$("board").close();});
   $("bdFill").addEventListener("click",bdFill);
+  $("bdRareTab").addEventListener("click",function(e){var b=e.target.closest("[data-v]");if(!b)return;rareTab=b.dataset.v;bdRenderRare();});
   $("bdView").addEventListener("click",function(e){var b=e.target.closest("[data-v]");if(!b)return;bd.view=b.dataset.v;bdRenderCards();});
   $("shareBtn").addEventListener("click",function(){
     var st=bdStore();
@@ -1537,7 +1633,7 @@ function bind(){
   $("wipe").addEventListener("click",function(){if(!confirm("장수·홀로·밀봉 체크와 카드 메모를 모두 지울까요?\n(장수·홀로·밀봉은 되돌리기로 복구할 수 있지만, 메모는 복구되지 않아요)"))return;var batch=[];for(var n=1;n<=N;n++)if(K(n))batch.push(snap(n));S.k={};S.h={};S.s={};S.memo={};if(batch.length)pushUndo(batch);save();renderSets();toast("모두 지웠어요");});
 }
 
-build(); bindCells(); bind(); bindBoard(); syncQuick(); renderSets();
+build(); bindCells(); bind(); bindBoard(); bindInstall(); syncQuick(); renderSets();
 artLoadAll().then(renderSets,function(){});
 /* 사진 넣기를 써 본 사람은 페이지가 뜬 뒤 도구를 미리 준비 (두 번째부터는 기기에 저장된 파일이라 데이터 거의 안 씀) */
 if(S.opt.ocrUsed)setTimeout(function(){loadOcr().catch(function(){});},1500);
