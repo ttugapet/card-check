@@ -735,9 +735,10 @@ function makeText(){
     });
     return "["+SEASON.replace(" ","")+"]"+(head?" "+head:"")+" "+seg.join(" / ");
   }
-  var out=["뚜까펫 "+SEASON+" 카드 교환"+(head?" · "+head:"")];
+  /* 고정 제목은 넣지 않는다. 첫 줄에 붙일 말(닉네임 등)을 적었을 때만 맨 위에 둔다 */
+  var out=head?[head]:[];
   parts.forEach(function(p){
-    out.push(""); out.push("["+p.t+" "+p.n+"장]");
+    if(out.length)out.push(""); out.push("["+p.t+" "+p.n+"장]");
     var any=false;
     for(var s=1;s<=5;s++)if(p.by[s].length){out.push(s+"성: "+p.by[s].join(", "));any=true;}
     for(var t=4;t<=5;t++)if(p.g[t].length){out.push(t+"성 골드: "+p.g[t].join(", "));any=true;}
