@@ -585,7 +585,8 @@ body.editing .toast{bottom:calc(var(--edit-h,190px) + 16px + env(safe-area-inset
     <details class="bd-cards" id="bdCards" hidden>
       <summary id="bdCardsSum"></summary>
       <div class="chips bd-view" id="bdView" role="group" aria-label="보는 방식">
-        <button data-v="card" aria-pressed="true">카드별</button>
+        <button data-v="card" aria-pressed="true">받을 카드</button>
+        <button data-v="give" aria-pressed="false">줄 카드</button>
         <button data-v="person" aria-pressed="false">사람별</button>
       </div>
       <ul id="bdCardList"></ul>
@@ -848,9 +849,9 @@ function fillEdit(){
   if(document.activeElement!==$("edMemo"))$("edMemo").value=S.memo[n]||"";
   $("edS").setAttribute("aria-pressed",String(!!SL(n)));
   $("edNote").textContent=K(n)?("교환 가능 일반 "+spare(n)+"장"+(H(n)?(holoT(n)?" · 홀로 "+holoT(n)+"장":" · 하나뿐인 홀로가 밀봉이라 교환 불가"):"")):"없는 카드";
-  var hs=K(n)?[]:bdHolders(n);
-  $("edWho").hidden=!hs.length;
-  if(hs.length)$("edWho").textContent=hs[0].nick+" 님"+(hs.length>1?" 외 "+(hs.length-1)+"명":"")+"이 가지고 있어요 ›";
+  var get=!K(n), hs=get?bdHolders(n):tradable(n)?bdSeekers(n):[];
+  $("edWho").hidden=!hs.length; $("edWho").dataset.v=get?"card":"give";
+  if(hs.length)$("edWho").textContent=hs[0].nick+" 님"+(hs.length>1?" 외 "+(hs.length-1)+"명":"")+(get?"이 가지고 있어요 ›":"이 찾고 있어요 ›");
 }
 function editPut(k,h,s){ var n=editing.n; put(n,k,h,s); save(); fillEdit(); renderSets(); }
 function closeEdit(silent){
@@ -1296,25 +1297,31 @@ function bdPeople(){
 }
 /* n번 카드를 가진 사람 */
 function bdHolders(n){return bdPeople().filter(function(x){return x.have.indexOf(n)>=0;});}
+/* n번 카드를 찾는 사람 */
+function bdSeekers(n){return bdPeople().filter(function(x){return x.need.indexOf(n)>=0;});}
 function bdRenderCards(){
-  var ppl=bdPeople(), q=parseInt($("bdNo").value,10), rows=[], getters=0, givers=0;
-  ppl.forEach(function(x){if(x.get.length)getters++; if(x.give.length)givers++;});
+  var ppl=bdPeople(), q=parseInt($("bdNo").value,10), rows=[], grows=[], match=0;
+  ppl.forEach(function(x){if(x.get.length||x.give.length)match++;});
   bdMyNeed().forEach(function(n){var h=ppl.filter(function(x){return x.have.indexOf(n)>=0;}); if(h.length)rows.push({n:n,h:h});});
+  bdMyHave().forEach(function(n){var h=ppl.filter(function(x){return x.need.indexOf(n)>=0;}); if(h.length)grows.push({n:n,h:h});});
   var box=$("bdCards"), ul=$("bdCardList");
-  box.hidden=!getters&&!givers; if(box.hidden)return;
-  $("bdCardsSum").textContent=getters?"내가 없는 카드 "+rows.length+"장을 "+getters+"명이 가지고 있어요":"내 카드가 필요한 사람이 "+givers+"명 있어요";
-  if(!getters&&bd.view==="card")bd.view="person";
+  box.hidden=!match; if(box.hidden)return;
+  var sum=[]; if(rows.length)sum.push("받을 카드 "+rows.length+"장"); if(grows.length)sum.push("줄 카드 "+grows.length+"장");
+  $("bdCardsSum").textContent="나와 맞는 사람 "+match+"명 · "+sum.join(" · ");
+  if(bd.view==="card"&&!rows.length&&grows.length)bd.view="give";
+  if(bd.view==="give"&&!grows.length&&rows.length)bd.view="card";
   pressGroup($("bdView"),"aria-pressed",$("bdView").querySelector('[data-v="'+bd.view+'"]'));
   ul.replaceChildren();
-  if(bd.view==="card"){
-    rows.filter(function(r){return !(q>0)||r.n===q;}).forEach(function(r){
+  if(bd.view==="card"||bd.view==="give"){
+    var give=bd.view==="give";
+    (give?grows:rows).filter(function(r){return !(q>0)||r.n===q;}).forEach(function(r){
       var li=bdEl("li"), b=bdEl("button"); b.type="button";
       var lab=bdEl("b",isGold(r.n)?"g":null,r.n+"번 · "+star(r.n)+"성"+(isGold(r.n)?" 골드":""));
-      b.append(lab,bdEl("span",null,r.h.map(function(x){return x.nick;}).join(", ")));
-      b.onclick=function(){bdShowCard(r.n);};
+      b.append(lab,bdEl("span",null,r.h.map(function(x){return x.nick;}).join(", ")+(give?" 찾음":"")));
+      b.onclick=function(){bdShowCard(r.n,give?"give":"card");};
       li.append(b); ul.append(li);
     });
-    if(!ul.children.length)ul.append(bdEl("li","bd-st",q>0?q+"번을 가진 사람이 아직 없어요.":"내가 없는 카드를 가진 사람이 아직 없어요."));
+    if(!ul.children.length)ul.append(bdEl("li","bd-st",give?(q>0?q+"번을 찾는 사람이 아직 없어요.":"내 카드를 찾는 사람이 아직 없어요."):(q>0?q+"번을 가진 사람이 아직 없어요.":"내가 없는 카드를 가진 사람이 아직 없어요.")));
     return;
   }
   /* 사람별: 서로 주고받을 수 있는 장수(적은 쪽)가 많은 사람 먼저 */
@@ -1329,8 +1336,8 @@ function bdRenderCards(){
     li.append(cp); ul.append(li);
   });
 }
-function bdShowCard(n){
-  $("bdNo").value=String(n); bd.tab="all"; bd.view="card"; pressGroup($("bdTab"),"aria-pressed",$("bdTab").querySelector('[data-v="all"]')); bdRender();
+function bdShowCard(n,view){
+  $("bdNo").value=String(n); bd.tab="all"; bd.view=view||"card"; pressGroup($("bdTab"),"aria-pressed",$("bdTab").querySelector('[data-v="all"]')); bdRender();
   var box=$("bdCards"); if(!box.hidden){box.open=true; box.scrollIntoView({block:"start",behavior:"smooth"});} else $("bdSt").scrollIntoView({block:"start",behavior:"smooth"});
 }
 /* ---------- 내 카드 공개: 기기 열쇠로 내 줄만 고치고 지운다 ---------- */
@@ -1370,10 +1377,14 @@ function shareOff(){
 }
 /* 마지막으로 게시판을 본 뒤 올라온, 내가 없는 카드를 가진 글 수 */
 function bdBadge(){
-  var st=bdStore(), seen=st.seen||0, c=0;
-  if(!$("board").open)bdMatches().forEach(function(x){ if(x.get.length&&new Date(x.p.created_at).getTime()>seen)c++; });
+  /* 마지막으로 게시판을 본 뒤 새로 나타난, 받을 카드나 줄 카드가 있는 사람 수 (새 글, 또는 처음 보는 공개) */
+  var st=bdStore(), seen=st.seen||0, known=st.known||[], c=0;
+  if(!$("board").open)bdPeople().forEach(function(x){
+    if(!x.get.length&&!x.give.length)return;
+    if(x.kind==="글"?new Date(x.t).getTime()>seen:known.indexOf(x.uid)<0)c++;
+  });
   $("bdBadge").hidden=!c; $("bdBadge").textContent=c>9?"9+":String(c);
-  $("openBoard").setAttribute("aria-label","교환 게시판"+(c?", 내가 없는 카드를 가진 새 글 "+c+"개":""));
+  $("openBoard").setAttribute("aria-label","교환 게시판"+(c?", 새로 맞는 사람 "+c+"명":""));
 }
 function bdAskDelete(p,li,act){
   var st=bdStore();
@@ -1402,7 +1413,7 @@ function openBoard(write){
   if(!$("bdUid").value)$("bdUid").value=st.uid||"";
   if(write){$("bdWrite").open=true; if(write===true)bdFill(); else $("bdBody").value=write;}
   $("bdErr").textContent="";
-  st.seen=Date.now(); bdSave(st); shareUI();
+  st.seen=Date.now(); st.known=bd.shares.map(function(x){return x.uid;}); bdSave(st); shareUI();
   if(!$("board").open)$("board").showModal();
   bdBadge();
   if(!bd.loaded||Date.now()-bd.loaded>30000)bdLoad(); else bdRender();
@@ -1428,7 +1439,7 @@ function bindBoard(){
     var btn=$("shGo"); btn.disabled=true; btn.textContent="공개하는 중…";
     shareOn(nick,uid).then(function(){$("shareForm").hidden=true;},function(e2){err.textContent=bdErrText(e2);}).then(function(){btn.disabled=false;btn.textContent="공개하기";});
   });
-  $("edWho").addEventListener("click",function(){var n=editing&&editing.n;if(!n)return;closeEdit();openBoard(false);bdShowCard(n);});
+  $("edWho").addEventListener("click",function(){var n=editing&&editing.n;if(!n)return;var v=$("edWho").dataset.v;closeEdit();openBoard(false);bdShowCard(n,v);});
   $("bdReload").addEventListener("click",function(){bdLoad();});
   $("bdNo").addEventListener("input",function(){this.value=this.value.replace(/\D/g,"");bdRender();});
   $("bdTab").addEventListener("click",function(e){var b=e.target.closest("[data-v]");if(!b)return;bd.tab=b.dataset.v;pressGroup(this,"aria-pressed",b);bdRender();});
