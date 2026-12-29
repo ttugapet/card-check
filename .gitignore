@@ -1,0 +1,11 @@
+# 게임 캡처(게임 그림)와 디자인 작업 파일은 올리지 않는다
+samples/
+.impeccable/
+PRODUCT.md
+DESIGN.md
+*.jpg
+*.jpeg
+*.png
+Thumbs.db
+desktop.ini
+.DS_Store

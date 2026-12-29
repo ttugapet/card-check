@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c8373c">
+<title>뚜까펫 시즌 카드 체크</title>
+<style>
+:root{
+  --red:#c8373c; --red-deep:#a52a30; --red-soft:#fde4e2;
+  --line:#cf6a64; --wash:#fbeceb; --paper:#fffdfa;
+  --ink:#1b1b1f; --ink-2:#5c4a49;
+  --blue:#2f5fd0; --gold:#e0b03a; --gold-deep:#8a6400;
+  --holo:conic-gradient(from 20deg,#ff6b9a,#ffd166,#7cf29c,#5ec8ff,#b38cff,#ff6b9a);
+  --holo-band:linear-gradient(90deg,#ff6b9a,#ffd166,#7cf29c,#5ec8ff,#b38cff);
+  --font:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  --rule:#f3cfcb; --rule-2:#ead0cd;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --foot-h:72px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scrollbar-color:var(--line) var(--paper)}
+body{font-family:var(--font);background:var(--paper);color:var(--ink);font-size:15px;line-height:1.5;-webkit-tap-highlight-color:transparent;padding-bottom:calc(var(--foot-h) + env(safe-area-inset-bottom) + 64px)}
+::selection{background:var(--red);color:#fff}
+input,textarea{caret-color:var(--red)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:600px;margin:0 auto}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+
+/* 머리띠 */
+.top{background:var(--red);color:#fff}
+.top .wrap{padding:14px 16px 12px}
+.top h1{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+.top .sum{font-size:14px;color:#fff;margin-top:2px}
+.top .sum b{color:#fff;font-weight:800}
+/* 진행 막대 = OMR 타이밍 마크: 세트마다 검은 사각, 모은 만큼 칠해짐 */
+.prog{display:flex;padding:0 13px}
+.prog button{flex:1;padding:7px 0 5px;display:block;min-width:24px}
+.prog span{display:block;height:9px;margin:0 3px;border:1.5px solid var(--line);position:relative;overflow:hidden;background:#fff}
+.prog span i{position:absolute;inset:0;background:var(--ink);transform-origin:left;transform:scaleX(var(--p,0));transition:transform .4s var(--ease)}
+.prog button.full span{border-color:var(--ink)}
+
+/* 탭 */
+.bar{position:sticky;top:0;z-index:5;background:var(--paper);box-shadow:0 6px 10px -8px rgba(80,20,20,.35)}
+.tabs{border-bottom:2px solid var(--red)}
+.tabs{display:flex}
+.tabs button{flex:1;padding:11px 0;font-size:15px;font-weight:600;color:var(--red-deep);min-height:44px}
+.tabs button[aria-pressed="true"]{background:var(--red);color:#fff;font-weight:800}
+.hint{font-size:13px;color:var(--ink-2);padding:10px 16px 4px}
+.mode{display:flex;align-items:center;gap:8px;padding:6px 16px 8px;font-size:13px;color:var(--ink-2)}
+.seg{display:inline-flex;border:1.5px solid var(--red);border-radius:999px;overflow:hidden}
+.seg button{padding:5px 11px;font-size:13px;font-weight:600;color:var(--red-deep);min-height:34px;white-space:nowrap}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed="true"]{background:var(--red);color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:4px 8px;padding:0 16px 8px;font-size:12px;color:var(--ink-2)}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.lg{width:14px;height:18px;border-radius:999px;border:1.5px solid var(--line);background:#fff;display:inline-block}
+.lg.k1{background:var(--ink);border-color:var(--ink)}
+.lg.k2{background:var(--ink);border-color:var(--ink);position:relative}
+.lg.k2::after{content:"";position:absolute;left:2px;right:2px;bottom:3px;height:5px;border-radius:3px;background:var(--blue)}
+.lg.gd{border:3.5px solid var(--gold)}
+.lg.lg-holo{background:var(--holo-band) bottom/100% 6px no-repeat,var(--ink)}
+.lg.lg-seal{box-shadow:inset 0 0 0 1.5px var(--ink),inset 0 0 0 3px #fff}
+.banner{margin:8px 16px 0;padding:10px 12px;border:1.5px solid var(--red);border-radius:10px;background:var(--wash);font-size:14px;display:flex;align-items:center;gap:10px}
+.banner button{margin-left:auto;font-weight:800;color:var(--red-deep);padding:4px 8px;white-space:nowrap;min-height:36px}
+
+/* 세트 줄 */
+.set{padding:12px 12px 14px;border-bottom:1px solid var(--rule);scroll-margin-top:130px}
+.set:nth-child(even){background:var(--wash)}
+.set h2{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:800;color:var(--red-deep);min-height:32px}
+.set h2 .rng{font-weight:600;color:var(--ink-2)}
+.set h2 .cnt{margin-left:auto;font-weight:800;color:var(--ink)}
+.set h2 .done{font-size:12px;font-weight:800;color:var(--red);border:1.5px solid var(--red);border-radius:4px;padding:0 5px;transform:rotate(-6deg);letter-spacing:.06em}
+.ren{color:var(--red-deep);padding:8px;margin:-8px -2px;border-radius:6px;display:inline-flex}
+.ren svg.i{width:16px;height:16px}
+.set h2 input{font-size:14px;font-weight:800;color:var(--red-deep);border:1.5px solid var(--red);border-radius:6px;padding:2px 6px;width:11em;background:#fff}
+.row{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin-top:6px}
+
+/* 마킹 칸: .c = 누르는 단위, .pill = 동그란 칸(테두리·채움·그림·홀로·밀봉) */
+.c{position:relative;isolation:isolate;height:72px;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:opacity .2s}
+.c .pill{position:absolute;inset:0;z-index:-1;border:1.5px solid var(--line);border-radius:999px;background:#fff;overflow:hidden;isolation:isolate;transition:border-color .2s}
+.c .pill::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--ink);clip-path:inset(100% 0 0 0);transition:clip-path .22s var(--ease),background-color .2s}
+.c>*:not(.pill){position:relative}
+.c .st{font-size:10px;line-height:1;color:var(--red);font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:1px;min-height:10px}
+.c .st svg{width:9px;height:9px;fill:currentColor}
+.c .no{color:var(--red-deep);font-size:16px;font-weight:800;line-height:1.1}
+.c.has .no{color:#fff}
+.c .x{background:var(--blue);color:#fff;border-radius:999px;padding:1px 4px;font-size:10px;line-height:1.1}
+.c.editing{outline:3px solid var(--ink);outline-offset:2px;z-index:1}
+.c .ct,.c .mk{font-size:10px;line-height:1;font-weight:800;min-height:11px;display:flex;align-items:center;gap:2px}
+/* 밀봉 = 게임의 슬리브처럼 칸 안쪽에 흰 테 + 아래 가운데 자물쇠 걸쇠 */
+.c .mk{position:absolute;left:0;right:0;bottom:3px;justify-content:center;min-height:0}
+.c .lk{display:inline-flex;align-items:center;justify-content:center;width:18px;height:14px;border-radius:4px;background:#fff;color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}
+.c .lk svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.c.seal .pill::before{box-shadow:inset 0 0 0 3px var(--ink),inset 0 0 0 5.5px #fff}
+.c.seal{padding-bottom:20px;gap:0}
+/* 카드 그림 (내 캡처에서 자른 것) — 캐릭터 부분만 확대 */
+.c.has.art .pill::before{background:var(--art) 50% 22%/auto 200% no-repeat,var(--ink)}
+/* 홀로 = 게임의 무지갯빛 이름 띠처럼 칸 아래에 무지개 띠 */
+.c.holo .pill::after{content:"";position:absolute;left:0;right:0;bottom:0;height:13px;z-index:-1;background:var(--holo-band)}
+.c.holo.seal .pill::after{bottom:5.5px;left:5.5px;right:5.5px;height:17px;border-radius:0 0 999px 999px}
+.c.holo{padding-bottom:12px}
+/* 골드: 굵은 금테 + 안쪽 흰 실선 (그림 위에서도 금테가 떨어져 보이게) */
+.c.gold .pill{border:4px solid var(--gold)}
+.c.has.gold .pill::before{box-shadow:inset 0 0 0 1.5px #fff}
+.c.has.gold.seal .pill::before{box-shadow:inset 0 0 0 1.5px #fff,inset 0 0 0 4px var(--ink),inset 0 0 0 6.5px #fff}
+.c.gold .st{color:var(--gold-deep)}
+.c.has{color:#fff}
+.c.has .pill{border-color:var(--ink)}
+.c.has .pill::before{clip-path:inset(0 0 0 0)}
+.c.has .st{color:var(--red-soft)}
+.c.has.gold .pill{border-color:var(--gold)}
+.c.has.gold .st{color:var(--gold)}
+.c.dim{opacity:.22}
+.c.pop{animation:pop .28s var(--ease)}
+@keyframes pop{0%{transform:scale(.9)}100%{transform:scale(1)}}
+.starfix .c .pill{border-style:dashed}
+/* 그림 모드: 그림을 가리지 않게 별은 칸 위, 번호와 장수(×N)는 칸 아래로 뺀다 */
+body.artmode .c{height:102px;justify-content:flex-end;gap:1px;padding:0;border-radius:12px}
+body.artmode .c .pill{top:13px;bottom:31px}
+body.artmode .c .st{position:absolute;top:0;left:0;right:0;justify-content:center}
+body.artmode .c .no{font-size:15px;line-height:17px}
+body.artmode .c .ct{min-height:13px;color:var(--ink-2)}
+body.artmode .c.has .no{color:var(--ink)}
+body.artmode .c.has .st{color:var(--red)}
+body.artmode .c.gold .st,body.artmode .c.gold .no{color:var(--gold-deep)}
+body.artmode .c .mk{bottom:34px}
+.empty{padding:28px 16px;text-align:center;color:var(--ink-2)}
+
+/* 도구 */
+.tools{padding:20px 16px 8px}
+.tools h2{font-size:16px;font-weight:800;margin-bottom:8px}
+details{border:1.5px solid var(--rule-2);border-radius:10px;background:#fff;margin-bottom:8px}
+summary{padding:12px 14px;font-weight:600;cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--red);border-bottom:2px solid var(--red);transform:rotate(45deg);transition:transform .2s}
+details[open] summary::after{transform:rotate(-135deg)}
+.dbody{padding:0 14px 14px;display:grid;gap:10px;font-size:14px}
+.dbody p{color:var(--ink-2)}
+textarea,input[type=text]{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:10px;background:#fff;font-size:15px}
+textarea:focus,input[type=text]:focus,input[type=number]:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px var(--red-soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:10px;font-weight:800;font-size:15px;white-space:nowrap}
+.btn.pri{background:var(--red);color:#fff}
+.btn.pri:active{background:var(--red-deep)}
+.btn.sec{border:1.5px solid var(--red);color:var(--red-deep);background:#fff}
+.btn.warn{border:1.5px solid var(--ink-2);color:var(--ink);background:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.radio{display:flex;gap:4px 14px;flex-wrap:wrap}
+.chk{display:inline-flex;align-items:center;gap:6px;min-height:36px}
+input[type=radio],input[type=checkbox]{accent-color:var(--red);width:18px;height:18px}
+.note{font-size:12px;color:var(--ink-2);padding:12px 16px 0}
+
+/* 아래 고정 줄 */
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--paper);border-top:2px solid var(--red);padding-bottom:env(safe-area-inset-bottom)}
+.foot .wrap{display:flex;align-items:center;gap:10px;padding:10px 12px;min-height:var(--foot-h)}
+.foot .k{flex:1;display:flex;gap:16px}
+.foot .k div{font-size:12px;color:var(--ink-2);line-height:1.2}
+.foot .k b{display:block;font-size:20px;color:var(--ink);font-weight:800}
+.iconbtn{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--rule-2);display:inline-flex;align-items:center;justify-content:center;color:var(--ink);background:#fff;flex:none}
+.iconbtn:disabled{opacity:.35;cursor:default}
+#footEdit{flex-direction:column;align-items:stretch;gap:8px}
+.erow{display:flex;align-items:center;gap:8px}
+.erow .lab{font-weight:800;font-size:16px;line-height:1.2;margin-right:auto}
+.erow .lab small{display:block;font-size:12px;color:var(--ink-2);font-weight:600}
+/* 카드 그림(내 캡처에서 자른 것) */
+.ed-art{flex:none;width:40px;height:58px;border-radius:6px;overflow:hidden;border:1.5px solid var(--ink);padding:0;background:var(--wash)}
+.ed-art img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.06)}
+.art-view{display:grid;justify-items:center;gap:8px}
+#artBox img{width:min(72vw,300px);height:auto;border-radius:9%/6.5%;box-shadow:0 6px 24px rgba(40,10,12,.25)}
+.art-view p{font-size:13px;color:var(--ink-2)}
+.erow .sub{font-size:14px;font-weight:800}
+.erow .grp{display:flex;align-items:center;gap:4px}
+.erow .grp .iconbtn{width:40px}
+.erow input[type=number]{width:46px;text-align:center;font-size:19px;font-weight:800;border:1.5px solid var(--line);border-radius:8px;height:44px;background:#fff;-moz-appearance:textfield}
+.erow input::-webkit-inner-spin-button{-webkit-appearance:none}
+#edMemo{flex:1;min-width:0;height:42px;border:1.5px solid var(--line);border-radius:8px;padding:0 10px;font-size:16px;background:#fff;color:var(--ink)}
+/* 메모가 있는 카드: 오른쪽 위 작은 점 */
+.c.memo::after{content:"";position:absolute;top:2px;right:2px;width:7px;height:7px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 1.5px #fff;z-index:2}
+.lg-memo{width:8px;height:8px;border-radius:50%;background:var(--blue);display:inline-block}
+.sealbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;font-weight:800;font-size:14px;background:#fff}
+.sealbtn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* 글 만들기 */
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:600px;max-height:92vh;border-radius:16px 16px 0 0;background:var(--paper);color:var(--ink)}
+dialog[open]{animation:up .32s var(--ease)}
+.photo{margin-left:auto;display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 10px;border:1.5px solid var(--ink);border-radius:999px;font-size:13px;font-weight:800;color:var(--ink);background:#fff;white-space:nowrap}
+.photo svg.i{width:16px;height:16px}
+.imp-st{font-size:14px;color:var(--ink-2)}
+.imp-st b{color:var(--ink)}
+.imp-bar{height:6px;background:var(--wash);border-radius:3px;overflow:hidden}
+.imp-bar i{display:block;height:100%;background:var(--red);width:0;transition:width .3s var(--ease)}
+.imp-set{border:1.5px solid var(--rule-2);border-radius:10px;padding:10px;background:#fff;display:grid;gap:8px}
+.imp-set h3{font-size:14px;font-weight:800;color:var(--red-deep);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.imp-set h3 small{font-weight:600;color:var(--ink-2)}
+.imp-set h3 select{font:inherit;font-size:13px;border:1.5px solid var(--line);border-radius:6px;padding:2px 4px;background:#fff;color:var(--ink)}
+.imp-set.skip{opacity:.5}
+.imp-set .warn{font-size:13px;color:var(--red-deep)}
+.imp-row{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}
+.imp-c{display:grid;justify-items:center;gap:2px;font-size:13px;font-weight:800;color:var(--ink-2)}
+.imp-c select{appearance:none;-webkit-appearance:none;width:100%;height:40px;border-radius:999px;border:1.5px solid var(--line);background:#fff;text-align:center;text-align-last:center;font:inherit;font-size:15px;font-weight:800;color:var(--red-deep);padding:0}
+.imp-c select.has{background:var(--ink);border-color:var(--ink);color:#fff}
+.imp-c select.gold{border:2.5px solid var(--gold)}
+.imp-c.chg::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--red)}
+.imp-c.unsure select{border-style:dashed;border-color:var(--red)}
+.imp-hs{width:100%;height:22px;min-height:0;min-width:0;border-radius:5px;border:1.5px dashed var(--rule-2);background:#fff;display:flex;align-items:center;justify-content:center;color:var(--ink);padding:0}
+.imp-hs:disabled{visibility:hidden}
+.imp-hs.holo{background:var(--holo-band);border:1.5px solid var(--ink)}
+.imp-hs.seal{border:1.5px solid var(--ink)}
+.imp-hs svg{width:11px;height:11px;fill:#fff;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+dialog::backdrop{background:rgba(40,10,12,.45)}
+.sheet-h{position:sticky;top:0;background:var(--red);color:#fff;display:flex;align-items:center;padding:12px 8px 12px 16px;z-index:1}
+.sheet-h h2{font-size:18px;font-weight:800}
+.sheet-h .iconbtn{margin-left:auto;border-color:rgba(255,255,255,.4);color:#fff;background:transparent}
+.sheet-b{padding:14px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:14px}
+.fld{display:grid;gap:6px}
+.fld>span{font-size:13px;font-weight:800;color:var(--red-deep)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{min-width:48px;min-height:38px;padding:0 12px;border:1.5px solid var(--line);border-radius:999px;font-weight:800;font-size:14px;color:var(--ink-2);background:#fff}
+.chips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.sheet-act{position:sticky;bottom:0;background:var(--paper);padding:10px 0 calc(4px + env(safe-area-inset-bottom));margin-bottom:calc(-16px - env(safe-area-inset-bottom));border-top:1px solid var(--rule-2)}
+.sheet-act .btn{flex:1}
+#out{min-height:170px;font-size:14px;line-height:1.6;resize:vertical}
+.outmeta{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2)}
+.toast{position:fixed;left:50%;bottom:calc(var(--foot-h) + 24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .3s var(--ease);z-index:30;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+dialog .toast{bottom:24px}
+body.editing .toast{bottom:calc(var(--edit-h,190px) + 16px + env(safe-area-inset-bottom))}
+
+@media (min-width:600px){
+  .c{height:76px}
+  .c .no{font-size:18px}
+  .row{gap:6px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1>뚜까펫 시즌 4 카드 체크</h1>
+    <p class="sum num" id="sum"></p>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="wrap">
+    <nav class="prog" id="prog" aria-label="세트로 이동"></nav>
+    <div class="tabs" role="group" aria-label="보기" id="tabs">
+      <button data-tab="all" aria-pressed="true">전체</button>
+      <button data-tab="miss" aria-pressed="false">없는 것</button>
+      <button data-tab="trade" aria-pressed="false">교환 가능</button>
+      <button data-tab="gold" aria-pressed="false">골드</button>
+    </div>
+    <div class="mode">
+      <span>누르면</span>
+      <div class="seg" role="group" aria-label="누를 때 동작" id="modeSeg">
+        <button data-mode="plus" aria-pressed="true">+1장</button>
+        <button data-mode="minus" aria-pressed="false">−1장</button>
+        <button data-mode="holo" aria-pressed="false">홀로</button>
+        <button data-mode="seal" aria-pressed="false">밀봉</button>
+      </div>
+      <button class="photo" id="photoBtn"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>사진</button>
+      <input type="file" id="photoIn" accept="image/*" multiple hidden>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <p class="hint">x2면 두 번 · 옆으로 쓸면 여러 장 · 길게 누르면 자세히</p>
+  <div class="legend" aria-hidden="true">
+    <span><i class="lg"></i>없음</span>
+    <span><i class="lg k1"></i>있음</span>
+    <span><i class="lg k2"></i>중복</span>
+    <span><i class="lg gd"></i>골드</span>
+    <span><i class="lg k1 lg-holo"></i>홀로</span>
+    <span><i class="lg k1 lg-seal"></i>밀봉</span>
+    <span><i class="lg-memo"></i>메모</span>
+  </div>
+  <div class="banner" id="starBanner" hidden>성급 고치기 중이에요. 누를 때마다 1성→2성→3성→4성→4성 골드→5성→5성 골드 순으로 바뀌어요. <button id="starDone">끝내기</button></div>
+  <div class="banner" id="storeBanner" hidden>이 브라우저에서는 저장이 안 돼요. 아래 도구의 백업 문자열을 복사해 두세요.</div>
+
+  <section id="sets" aria-label="카드 목록"></section>
+  <p class="empty" id="empty" hidden></p>
+
+  <section class="tools" aria-labelledby="toolsH">
+    <h2 id="toolsH">도구</h2>
+
+    <details>
+      <summary>번호로 한꺼번에 넣기</summary>
+      <div class="dbody">
+        <p>예: <b>1-9, 12 15 20-23</b>. 쉼표나 띄어쓰기로 나눠 쓰세요.</p>
+        <textarea id="bulkIn" rows="2" placeholder="1-9, 12 15"></textarea>
+        <div class="radio">
+          <label class="chk"><input type="radio" name="bulkHow" value="set1" checked>있음(1장)으로</label>
+          <label class="chk"><input type="radio" name="bulkHow" value="add">1장씩 더하기</label>
+          <label class="chk"><input type="radio" name="bulkHow" value="seal">밀봉 표시</label>
+          <label class="chk"><input type="radio" name="bulkHow" value="zero">없음으로</label>
+        </div>
+        <div class="btns"><button class="btn pri" id="bulkGo">적용하기</button></div>
+      </div>
+    </details>
+
+    <details>
+      <summary>성급·골드 고치기</summary>
+      <div class="dbody">
+        <p>번호별 성급과 골드 표시는 뚜까이드 시즌 카드 표(12월 29일)를 옮겼어요(팬 사이트 앨범 자료와도 같음). 24번만 게임 화면대로 2성으로 고쳤어요. 게임과 다른 칸이 있으면 고쳐 주세요.</p>
+        <div class="btns"><button class="btn sec" id="starStart">고치기 시작</button><button class="btn warn" id="starReset">처음대로</button></div>
+      </div>
+    </details>
+
+    <details>
+      <summary>백업·옮기기</summary>
+      <div class="dbody">
+        <p>체크한 내용은 이 브라우저에만 저장돼요. 다른 기기로 옮기거나 지워질 때를 대비해 백업 문자열을 복사해 두세요.</p>
+        <div class="btns"><button class="btn sec" id="bkCopy">백업 문자열 복사</button></div>
+        <textarea id="bkIn" rows="3" placeholder="복사해 둔 백업 문자열을 붙여 넣으세요"></textarea>
+        <div class="btns"><button class="btn sec" id="bkLoad">불러오기</button></div>
+      </div>
+    </details>
+
+    <details id="artTools">
+      <summary>카드 그림</summary>
+      <div class="dbody">
+        <p>[사진]으로 넣은 캡처에서 가진 카드의 그림을 잘라 이 브라우저에만 저장해요(한 장에 16KB 안팎). 목록 칸 안에 보이고, 길게 누르면 크게 볼 수 있어요. 백업 문자열에는 들어가지 않아요.</p>
+        <label class="chk"><input type="checkbox" id="artOn"> 목록 칸 안에 그림 보이기</label>
+        <p id="artUse">저장된 그림 없음</p>
+        <div class="btns"><button class="btn warn" id="artWipe">그림 모두 지우기</button></div>
+      </div>
+    </details>
+
+    <details>
+      <summary>전부 지우기</summary>
+      <div class="dbody">
+        <p>장수·홀로·밀봉 체크와 카드 메모를 모두 지워요. 세트 이름과 성급 고친 것은 남아요.</p>
+        <div class="btns"><button class="btn warn" id="wipe">전부 지우기</button></div>
+      </div>
+    </details>
+  </section>
+  <p class="note" lang="en">Unofficial fan-made tool · Season 4 card list · Clash of Critters names and artwork © Farlight Games</p>
+</main>
+
+<footer class="foot">
+  <div class="wrap" id="footMain">
+    <button class="iconbtn" id="undo" aria-label="되돌리기" disabled>
+      <svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+    </button>
+    <div class="k num">
+      <div>없는 카드<b id="kMiss">0장</b></div>
+      <div>교환 가능<b id="kSpare">0장</b></div>
+    </div>
+    <button class="btn pri" id="openGen">글 만들기</button>
+  </div>
+  <div class="wrap" id="footEdit" hidden>
+    <div class="erow">
+      <button class="ed-art" id="edArt" hidden aria-label="카드 그림 크게 보기"></button>
+      <div class="lab" id="edLab"></div>
+      <button class="sealbtn" id="edS" aria-pressed="false"><svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>밀봉</button>
+      <button class="btn pri" id="edDone">확인</button>
+    </div>
+    <div class="erow" style="justify-content:space-between">
+      <div class="grp"><span class="sub">장수</span>
+        <button class="iconbtn" data-ed="k" data-d="-1" aria-label="장수 1 빼기"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <input type="number" id="edK" min="0" max="99" inputmode="numeric" aria-label="장수">
+        <button class="iconbtn" data-ed="k" data-d="1" aria-label="장수 1 더하기"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+      <div class="grp"><span class="sub">홀로</span>
+        <button class="iconbtn" data-ed="h" data-d="-1" aria-label="홀로 1 빼기"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <input type="number" id="edH" min="0" max="99" inputmode="numeric" aria-label="홀로 장수">
+        <button class="iconbtn" data-ed="h" data-d="1" aria-label="홀로 1 더하기"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>
+    </div>
+    <div class="erow"><input type="text" id="edMemo" maxlength="60" enterkeyhint="done" placeholder="메모 (예: 뚜까왕에게 받음 12/29)" aria-label="카드 메모"></div>
+    <div class="erow"><span style="font-size:12px;color:var(--ink-2)" id="edNote"></span></div>
+  </div>
+</footer>
+
+<dialog id="gen" aria-labelledby="genH">
+  <div class="sheet-h">
+    <h2 id="genH">교환 글 만들기</h2>
+    <button class="iconbtn" id="genClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="sheet-b">
+    <div class="fld"><span>모양 · 자세히는 카톡·디스코드·게시판, 짧게는 게임 채팅용</span>
+      <div class="chips" id="fmt">
+        <button data-v="star" aria-pressed="true">성급별로 자세히</button>
+        <button data-v="short" aria-pressed="false">한 줄로 짧게</button>
+      </div>
+    </div>
+    <div class="fld"><span>넣을 것</span>
+      <div class="radio">
+        <label class="chk"><input type="checkbox" id="oMiss" checked>없는 카드</label>
+        <label class="chk"><input type="checkbox" id="oSpare" checked>교환 가능</label>
+        <label class="chk"><input type="checkbox" id="oHolo" checked>홀로</label>
+        <label class="chk"><input type="checkbox" id="oGold" checked>골드 카드</label>
+      </div>
+    </div>
+    <div class="fld"><span>성급</span>
+      <div class="chips" id="starsOn">
+        <button data-v="1" aria-pressed="true">1성</button><button data-v="2" aria-pressed="true">2성</button><button data-v="3" aria-pressed="true">3성</button><button data-v="4" aria-pressed="true">4성</button><button data-v="5" aria-pressed="true">5성</button>
+      </div>
+    </div>
+    <label class="fld"><span>첫 줄에 붙일 말 (닉네임·UID 등, 안 써도 돼요)</span>
+      <input type="text" id="oHead" placeholder="예: 닉네임 뚜까 / UID 12345678">
+    </label>
+    <div class="fld"><span>미리 보기 (고쳐 써도 돼요)</span>
+      <textarea id="out" spellcheck="false" aria-label="만든 글"></textarea>
+      <div class="outmeta num"><span id="outLen"></span><span>복사한 뒤 붙여 넣으세요</span></div>
+    </div>
+    <div class="btns sheet-act">
+      <button class="btn pri" id="copy"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg>복사하기</button>
+      <button class="btn sec" id="share" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>보내기</button>
+    </div>
+  </div>
+  <div class="toast" id="toast2" role="status"></div>
+</dialog>
+<dialog id="artDlg" aria-labelledby="artH">
+  <div class="sheet-h">
+    <h2 id="artH">카드 그림</h2>
+    <button class="iconbtn" id="artClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="sheet-b art-view"><div id="artBox"></div></div>
+</dialog>
+<dialog id="imp" aria-labelledby="impH">
+  <div class="sheet-h">
+    <h2 id="impH">사진으로 넣기</h2>
+    <button class="iconbtn" id="impClose" aria-label="닫기"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="sheet-b">
+    <p class="imp-st" id="impSt">게임 앨범에서 세트 화면을 캡처해 넣으세요. 여러 장을 한 번에 골라도 돼요.</p>
+    <div class="imp-bar" id="impBar" hidden><i></i></div>
+    <div id="impList" style="display:grid;gap:10px"></div>
+    <p class="note" style="padding:0">사진은 이 브라우저 안에서만 읽어요. 번호·장수를 읽는 글자 인식 도구는 처음 한 번 인터넷에서 내려받아요(약 3MB). 숫자 아래 작은 단추는 홀로(무지개 띠)·밀봉(자물쇠)이에요. 누를 때마다 바뀌어요. 점선 칸은 확실하지 않은 칸이에요.</p>
+    <div class="btns sheet-act">
+      <button class="btn pri" id="impApply" disabled>반영하기</button>
+      <button class="btn sec" id="impMore">사진 더 고르기</button>
+    </div>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+/* 2026 시즌 4 번호별 성급·골드: 뚜까이드 시즌 카드(2026-12-29) 기준, 24번은 게임 화면 기준 2성 */
+var BASE_STARS=[1,1,1,1,1,1,1,1,2, 1,1,1,1,1,1,1,2,2, 1,1,1,1,1,2,2,2,2, 1,1,1,1,1,2,2,2,3, 1,1,1,1,2,2,2,3,3, 1,1,1,2,2,2,3,3,4, 1,1,2,2,2,3,3,3,4, 1,1,2,2,2,3,3,4,4, 1,2,2,2,3,3,3,4,4, 1,2,2,3,3,3,4,4,5, 1,2,3,3,3,4,4,4,5, 2,2,3,3,4,4,4,5,5, 2,3,3,4,4,4,5,5,5, 3,3,4,4,4,4,5,5,5, 3,3,4,4,4,5,5,5,5];
+var BASE_GOLD=[63,72,81,89,97,99,105,107,113,114,117,121,123,125,131,134,135];
+var N=135, PER=9, SETS=15, SEASON="시즌 4";
+var KEY="ttuka-cards-s4";
+/* 한글 세트 이름: 게임 앨범 캡처(2026-12-29)에서 확인 */
+var DEF_NAMES={0:"파직갱 세트",1:"팡다람 세트",2:"뚜로몬 세트",3:"푸슈컹크 세트",4:"무서웡 세트",5:"플러버 세트",6:"얼음냥 세트",7:"포슬양 세트",8:"글리트넬 세트",9:"똑딱부엉 세트",10:"일렉파운 세트",11:"백꼼 세트",12:"부릅펭 세트",13:"캐비기니 세트",14:"판꼬물 세트"};
+var LOCK='<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+
+var storeOK=true;
+var S=load();
+var tab="all", mode="plus", starFix=false, undoStack=[], editing=null;
+
+function blank(){return {v:2,k:{},h:{},s:{},names:{},fix:{},memo:{},opt:{fmt:"star",miss:true,spare:true,holo:true,gold:true,count:true,starsOn:[1,2,3,4,5],head:"",art:true}};}
+function load(){
+  var d=blank();
+  try{var raw=localStorage.getItem(KEY); if(raw){var o=JSON.parse(raw); if(o&&o.v===2)merge(d,o);}}catch(e){storeOK=false;}
+  return d;
+}
+function merge(d,o){
+  ["k","h","s","names","fix","memo"].forEach(function(x){if(o[x]&&typeof o[x]==="object")d[x]=o[x];});
+  if(o.opt)for(var x in o.opt)d.opt[x]=o.opt[x];
+}
+var saveT=null;
+function save(){clearTimeout(saveT);saveT=setTimeout(function(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){storeOK=false;$("storeBanner").hidden=false;}},150);}
+
+function $(id){return document.getElementById(id);}
+function star(n){return S.fix[n]?S.fix[n][0]:BASE_STARS[n-1];}
+function isGold(n){return S.fix[n]?!!S.fix[n][1]:BASE_GOLD.indexOf(n)>=0;}
+function K(n){return S.k[n]|0;}
+function H(n){return S.h[n]|0;}
+function SL(n){return S.s[n]?1:0;}
+/* 교환 가능 일반 장수: 일반 장수(가진 장수 − 홀로) − 앨범 1장. 밀봉은 남는 카드로 옮겨 가므로 줄이지 않음 */
+function spare(n){return Math.max(0,K(n)-H(n)-1);}
+/* 홀로는 1장만 있어도 같은 번호 일반과 교환 가능. 단 하나뿐인 카드가 밀봉이면 못 보냄 */
+function holoT(n){return (K(n)===1&&SL(n))?0:H(n);}
+function tradable(n){return spare(n)>0||holoT(n)>0;}
+function setName(i){return S.names[i]||DEF_NAMES[i]||((i+1)+"세트");}
+function snap(n){return [n,K(n),H(n),SL(n)];}
+function restore(x){var n=x[0]; put(n,x[1],x[2],x[3]);}
+function put(n,k,h,s){
+  k=Math.max(0,Math.min(99,k|0)); s=s&&k>0?1:0; h=Math.max(0,Math.min(k,h|0));
+  if(k)S.k[n]=k; else delete S.k[n];
+  if(h)S.h[n]=h; else delete S.h[n];
+  if(s)S.s[n]=1; else delete S.s[n];
+}
+function change(n,k,h,s,batch){
+  var b=snap(n); put(n,k,h,s); var a=snap(n);
+  if(b[1]===a[1]&&b[2]===a[2]&&b[3]===a[3])return false;
+  if(batch)batch.push(b); else pushUndo([b]);
+  save(); return true;
+}
+function pushUndo(b){undoStack.push(b); if(undoStack.length>60)undoStack.shift();}
+
+/* ---------- 화면 만들기 ---------- */
+var cells={}, setEls=[], progEls=[];
+function build(){
+  var sets=$("sets"), prog=$("prog");
+  for(var s=0;s<SETS;s++){
+    var sec=document.createElement("div"); sec.className="set"; sec.id="set"+(s+1);
+    var a=s*PER+1, b=a+PER-1;
+    sec.innerHTML='<h2><span class="nm"></span><button class="ren" aria-label="세트 이름 고치기"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></button><span class="rng num">'+a+'–'+b+'번</span><span class="done" hidden>완료</span><span class="cnt num"></span></h2><div class="row"></div>';
+    var row=sec.querySelector(".row");
+    for(var n=a;n<=b;n++){
+      var c=document.createElement("button"); c.className="c"; c.dataset.n=n;
+      c.innerHTML='<span class="pill"></span><span class="st"></span><span class="no num">'+n+'</span><span class="ct num"></span><span class="mk"></span>';
+      row.appendChild(c); cells[n]=c;
+    }
+    sec.querySelector(".ren").addEventListener("click",renamer(s,sec));
+    sets.appendChild(sec); setEls.push(sec);
+    var pb=document.createElement("button"); pb.innerHTML='<span><i></i></span>';
+    pb.addEventListener("click",(function(sec){return function(){var y=sec.getBoundingClientRect().top+scrollY-130; scrollTo({top:y,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});};})(sec));
+    prog.appendChild(pb); progEls.push(pb);
+  }
+}
+function renamer(s,sec){
+  return function(){
+    var nm=sec.querySelector(".nm"), btn=sec.querySelector(".ren");
+    var inp=document.createElement("input"); inp.type="text"; inp.value=setName(s); inp.maxLength=20; inp.setAttribute("aria-label","세트 이름");
+    nm.replaceWith(inp); btn.hidden=true; inp.focus(); inp.select();
+    var done=false;
+    function fin(ok){ if(done)return; done=true;
+      var v=inp.value.trim();
+      if(ok){ if(v&&v!==((s+1)+"세트"))S.names[s]=v; else delete S.names[s]; save(); }
+      inp.replaceWith(nm); btn.hidden=false; renderSets(); btn.focus(); }
+    inp.addEventListener("keydown",function(e){if(e.key==="Enter")fin(true); if(e.key==="Escape")fin(false);});
+    inp.addEventListener("blur",function(){fin(true);});
+  };
+}
+
+var STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>';
+function starTxt(n){var k=star(n); return STAR+(k===1?"":k)+(isGold(n)?"G":"");}
+function renderCell(n){
+  var c=cells[n], k=K(n), h=H(n), s=SL(n), sp=spare(n), g=isGold(n);
+  c.classList.toggle("gold",g);
+  c.classList.toggle("has",k>=1);
+  c.classList.toggle("spare",sp>0);
+  c.querySelector(".st").innerHTML=starTxt(n);
+  c.querySelector(".ct").innerHTML=k>=2?(sp?'<span class="x">×'+k+'</span>':"×"+k):"";
+  c.classList.toggle("seal",!!s);
+  var au=S.opt.art&&artURL[n];
+  c.classList.toggle("art",!!au);
+  if(au){if(c.dataset.art!==au){c.style.setProperty("--art","url(\""+au+"\")");c.dataset.art=au;}}else if(c.dataset.art){c.style.removeProperty("--art");delete c.dataset.art;}
+  c.classList.toggle("holo",h>0);
+  c.querySelector(".mk").innerHTML=s?'<span class="lk">'+LOCK+'</span>':"";
+  var dim=false;
+  if(tab==="miss")dim=k>=1;
+  if(tab==="trade")dim=!tradable(n);
+  if(tab==="gold")dim=!g;
+  c.classList.toggle("dim",dim&&!starFix);
+  var parts=[n+"번 "+star(n)+"성"+(g?" 골드":"")];
+  if(!k)parts.push("없음"); else {parts.push(k+"장 있음"); if(s)parts.push("밀봉"); if(h)parts.push("홀로 "+h+"장"+(holoT(n)?"":", 하나뿐인 밀봉이라 교환 불가")); if(sp)parts.push("교환 가능 "+sp+"장");}
+  var mm=S.memo[n]; c.classList.toggle("memo",!!mm); if(mm)parts.push("메모: "+mm);
+  c.setAttribute("aria-label",parts.join(", "));
+}
+function renderSets(){
+  var shown=0;
+  document.body.classList.toggle("starfix",starFix);
+  document.body.classList.toggle("artmode",!!S.opt.art&&Object.keys(artURL).some(function(k){return /^\d+$/.test(k);}));
+  for(var s=0;s<SETS;s++){
+    var sec=setEls[s], a=s*PER+1, have=0, match=0;
+    for(var n=a;n<a+PER;n++){
+      renderCell(n);
+      if(K(n)>=1)have++;
+      if(tab==="miss"&&!K(n))match++;
+      if(tab==="trade"&&tradable(n))match++;
+      if(tab==="gold"&&isGold(n))match++;
+    }
+    var nm=sec.querySelector(".nm"); if(nm)nm.textContent=setName(s);
+    sec.querySelector(".cnt").textContent=have+"/"+PER;
+    sec.querySelector(".done").hidden=have!==PER;
+    var hide=tab!=="all"&&match===0&&!starFix;
+    sec.hidden=hide; if(!hide)shown++;
+    progEls[s].querySelector("i").style.setProperty("--p",have/PER);
+    progEls[s].classList.toggle("full",have===PER);
+    progEls[s].setAttribute("aria-label",setName(s)+" "+have+"/9, 이동");
+  }
+  var em=$("empty");
+  em.hidden=shown>0;
+  if(!shown)em.textContent=tab==="miss"?"없는 카드가 없어요. 135장 다 모았어요!":"교환할 카드가 아직 없어요. 중복이나 홀로가 생기면 여기 모여요.";
+  renderSum();
+}
+function renderSum(){
+  var have=0,miss=0,sp=0,gh=0,gt=BASE_GOLD.length,gHave=0,gTot=0;
+  /* 교환 가능 = 내줄 수 있는 카드 번호 수 (교환 글의 개수와 같게) */
+  for(var n=1;n<=N;n++){var k=K(n); if(k)have++; else miss++; if(spare(n)||holoT(n))sp++; if(isGold(n)){gTot++; if(k)gHave++;}}
+  $("sum").innerHTML="<b>"+N+"장 중 "+have+"장</b> 모음 · 골드 "+gHave+"/"+gTot;
+  $("kMiss").textContent=miss+"장";
+  $("kSpare").textContent=sp+"장";
+  $("undo").disabled=!undoStack.length;
+}
+
+/* ---------- 누르기 ---------- */
+function tapCell(n){
+  if(starFix){
+    var seq=[[1,0],[2,0],[3,0],[4,0],[4,1],[5,0],[5,1]], cur=[star(n),isGold(n)?1:0], i=0;
+    for(var j=0;j<seq.length;j++)if(seq[j][0]===cur[0]&&seq[j][1]===cur[1])i=j;
+    var nx=seq[(i+1)%seq.length];
+    if(nx[0]===BASE_STARS[n-1]&&!!nx[1]===(BASE_GOLD.indexOf(n)>=0))delete S.fix[n]; else S.fix[n]=nx;
+    save(); renderSets(); return;
+  }
+  if(applyMode(n)){popCell(n); renderSets();}
+}
+function popCell(n){var c=cells[n]; c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");}
+function applyMode(n,batch){
+  var k=K(n), h=H(n), s=SL(n);
+  if(mode==="plus")return change(n,k+1,h,s,batch);
+  if(mode==="minus")return change(n,k-1,Math.min(h,k-1),s,batch);
+  if(mode==="seal")return s?change(n,k,h,0,batch):change(n,Math.max(k,1),h,1,batch);
+  /* 홀로 1장 더: 장수 안에 들어가므로 일반 칸이 없으면 장수도 1 늘림 */
+  return k-h>0?change(n,k,h+1,s,batch):change(n,k+1,h+1,s,batch);
+}
+var press=null;
+function bindCells(){
+  var host=$("sets");
+  host.addEventListener("pointerdown",function(e){
+    var c=e.target.closest(".c"); if(!c)return;
+    var n=+c.dataset.n;
+    var mouse=e.pointerType==="mouse";
+    press={n:n,x:e.clientX,y:e.clientY,t:setTimeout(function(){ if(press&&!press.paint&&!starFix){press.long=true; openEdit(n,mouse); if(navigator.vibrate)navigator.vibrate(15);} },480)};
+  });
+  /* 옆으로 쓸면 지나간 칸마다 지금 방식을 한 번씩 적용 (세로는 스크롤) */
+  host.addEventListener("pointermove",function(e){
+    if(!press)return;
+    var dx=e.clientX-press.x, dy=e.clientY-press.y;
+    if(!press.paint&&!press.moved&&(Math.abs(dx)>10||Math.abs(dy)>10)){
+      clearTimeout(press.t); press.moved=true;
+      if(Math.abs(dx)>Math.abs(dy)&&!starFix&&!press.long){press.paint=true; press.batch=[]; press.seen={}; press.seen[press.n]=1; applyMode(press.n,press.batch); popCell(press.n); renderSets();}
+    }
+    if(press.paint){
+      var el=document.elementFromPoint(e.clientX,e.clientY), c=el&&el.closest&&el.closest(".c");
+      if(c){var n=+c.dataset.n; if(!press.seen[n]){press.seen[n]=1; if(applyMode(n,press.batch)){popCell(n); renderSets();}}}
+    }
+  });
+  ["pointerup","pointercancel"].forEach(function(ev){host.addEventListener(ev,function(){ if(!press)return; clearTimeout(press.t); if(press.paint){ if(press.batch.length){pushUndo(press.batch); renderSum();} press.paint=false; press.done=true; } });});
+  host.addEventListener("click",function(e){
+    var c=e.target.closest(".c"); if(!c)return;
+    var n=+c.dataset.n;
+    if(press&&(press.long||press.moved||press.done)){press=null;return;}
+    press=null; tapCell(n);
+  });
+  host.addEventListener("contextmenu",function(e){if(e.target.closest(".c"))e.preventDefault();});
+  host.addEventListener("keydown",function(e){
+    var c=e.target.closest(".c"); if(!c)return; var n=+c.dataset.n;
+    if(e.key==="-"||e.key==="Backspace"||e.key==="Delete"){e.preventDefault(); var m=mode; mode="minus"; tapCell(n); mode=m;}
+    else if(e.key==="+"||e.key==="="){e.preventDefault(); var m2=mode; mode="plus"; tapCell(n); mode=m2;}
+    else if(e.key==="F2"||e.key==="e"){e.preventDefault(); openEdit(n,true);}
+  });
+}
+
+/* ---------- 길게 눌러 고치기 ---------- */
+function openEdit(n,focusInput){
+  if(editing)closeEdit(true);
+  editing={n:n,start:snap(n)};
+  cells[n].classList.add("editing");
+  $("edLab").innerHTML=n+"번<small>"+star(n)+"성"+(isGold(n)?" 골드":"")+"</small>";
+  $("edArt").hidden=true;
+  artSrc(n).then(function(u){if(!u||!editing||editing.n!==n)return;var im=new Image();im.alt="";im.src=u;$("edArt").replaceChildren(im);$("edArt").hidden=false;document.body.style.setProperty("--edit-h",document.querySelector(".foot").offsetHeight+"px");},function(){});
+  fillEdit();
+  $("footMain").hidden=true; $("footEdit").hidden=false;
+  document.body.style.paddingBottom="200px"; document.body.classList.add("editing");
+  document.body.style.setProperty("--edit-h",document.querySelector(".foot").offsetHeight+"px");
+  var r=cells[n].getBoundingClientRect(), ft=document.querySelector(".foot").getBoundingClientRect().top;
+  if(r.bottom>ft-8)scrollBy({top:r.bottom-ft+24,behavior:"smooth"});
+  if(focusInput){$("edK").focus({preventScroll:true}); $("edK").select();}
+}
+function fillEdit(){
+  var n=editing.n;
+  $("edK").value=K(n); $("edH").value=H(n);
+  if(document.activeElement!==$("edMemo"))$("edMemo").value=S.memo[n]||"";
+  $("edS").setAttribute("aria-pressed",String(!!SL(n)));
+  $("edNote").textContent=K(n)?("교환 가능 일반 "+spare(n)+"장"+(H(n)?(holoT(n)?" · 홀로 "+holoT(n)+"장":" · 하나뿐인 홀로가 밀봉이라 교환 불가"):"")):"없는 카드";
+}
+function editPut(k,h,s){ var n=editing.n; put(n,k,h,s); save(); fillEdit(); renderSets(); }
+function closeEdit(silent){
+  if(!editing)return;
+  var e=editing; editing=null; var now=snap(e.n); cells[e.n].classList.remove("editing");
+  if(now[1]!==e.start[1]||now[2]!==e.start[2]||now[3]!==e.start[3])pushUndo([e.start]);
+  $("footEdit").hidden=true; $("footMain").hidden=false; document.body.style.paddingBottom=""; document.body.classList.remove("editing");
+  renderSets();
+  if(!silent)cells[e.n].focus({preventScroll:true});
+}
+
+/* ---------- 글 만들기 ---------- */
+function collect(){
+  /* by[성급] = 일반 카드, g[성급] = 골드 카드(4·5성). 장수는 적지 않고 번호만 */
+  var o=S.opt, on=o.starsOn, R={miss:{},spare:{},holo:{},gMiss:{},gSpare:{},gHolo:{},nMiss:0,nSpare:0,nHolo:0};
+  for(var s=1;s<=5;s++){R.miss[s]=[];R.spare[s]=[];R.holo[s]=[];R.gMiss[s]=[];R.gSpare[s]=[];R.gHolo[s]=[];}
+  for(var n=1;n<=N;n++){
+    var st=star(n); if(on.indexOf(st)<0)continue;
+    var g=isGold(n); if(g&&!o.gold)continue;
+    var k=K(n);
+    if(!k){ (g?R.gMiss:R.miss)[st].push(n); R.nMiss++; }
+    if(spare(n)){ (g?R.gSpare:R.spare)[st].push(n); R.nSpare++; }
+    if(holoT(n)){ (g?R.gHolo:R.holo)[st].push(n); R.nHolo++; }
+  }
+  return R;
+}
+/* 짧은 글: 3개 이상 이어지는 번호는 10-16 처럼 줄임 */
+function runs(a){
+  a=a.slice().sort(function(x,y){return x-y;});
+  var out=[],i=0;
+  while(i<a.length){
+    var j=i; while(j+1<a.length&&a[j+1]===a[j]+1)j++;
+    if(j-i>=2)out.push(a[i]+"-"+a[j]); else for(var t=i;t<=j;t++)out.push(String(a[t]));
+    i=j+1;
+  }
+  return out;
+}
+function flat(by,from,to){var a=[];for(var s=from;s<=to;s++)a=a.concat(by[s]);return a;}
+function makeText(){
+  var o=S.opt, head=(o.head||"").trim(), R=collect();
+  var parts=[];
+  if(o.miss)parts.push({t:"없는 카드",sh:"구함",by:R.miss,g:R.gMiss,n:R.nMiss,none:"없음 (다 모았어요)"});
+  if(o.spare)parts.push({t:"교환 가능",sh:"교환",by:R.spare,g:R.gSpare,n:R.nSpare,none:"없음"});
+  if(o.holo)parts.push({t:"홀로 (같은 번호 일반 카드와 교환)",sh:"홀로",by:R.holo,g:R.gHolo,n:R.nHolo,none:"없음",skipEmpty:true});
+  parts=parts.filter(function(p){return !(p.skipEmpty&&!p.n);});
+  if(!parts.length)return "";
+  if(o.fmt==="short"){
+    var seg=parts.map(function(p){
+      var bits=[], a=flat(p.by,1,5);
+      if(a.length)bits.push(runs(a).join(","));
+      [4,5].forEach(function(s){ if(p.g[s].length)bits.push("골드"+s+"성 "+runs(p.g[s]).join(",")); });
+      return p.sh+" "+(bits.length?bits.join(" "):"없음");
+    });
+    return "["+SEASON.replace(" ","")+"]"+(head?" "+head:"")+" "+seg.join(" / ");
+  }
+  var out=["뚜까펫 "+SEASON+" 카드 교환"+(head?" · "+head:"")];
+  parts.forEach(function(p){
+    out.push(""); out.push("["+p.t+" "+p.n+"장]");
+    var any=false;
+    for(var s=1;s<=5;s++)if(p.by[s].length){out.push(s+"성: "+p.by[s].join(", "));any=true;}
+    for(var t=4;t<=5;t++)if(p.g[t].length){out.push(t+"성 골드: "+p.g[t].join(", "));any=true;}
+    if(!any)out.push(p.none);
+  });
+  return out.join("\n");
+}
+function refreshOut(){ var t=makeText(); $("out").value=t; $("outLen").textContent=t.length+"자"; }
+function syncGenUI(){
+  var o=S.opt;
+  [].forEach.call($("fmt").children,function(b){b.setAttribute("aria-pressed",String(b.dataset.v===o.fmt));});
+  [].forEach.call($("starsOn").children,function(b){b.setAttribute("aria-pressed",String(o.starsOn.indexOf(+b.dataset.v)>=0));});
+  $("oMiss").checked=o.miss; $("oSpare").checked=o.spare; $("oHolo").checked=o.holo; $("oGold").checked=o.gold; $("oHead").value=o.head||"";
+}
+function copyText(t,toastId,msg){
+  function ok(){toast(msg||"복사했어요. 붙여 넣으세요!",toastId);}
+  function fallback(){ var ta=document.createElement("textarea"); ta.value=t; ta.setAttribute("readonly",""); ta.style.position="fixed"; ta.style.opacity="0"; (toastId==="toast2"?$("gen"):document.body).appendChild(ta); ta.select(); var r=false; try{r=document.execCommand("copy");}catch(e){} ta.remove(); r?ok():toast("복사가 안 됐어요. 글을 길게 눌러 직접 복사해 주세요.",toastId); }
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(ok,fallback);}else fallback();
+}
+var tT=null;
+function toast(msg,id){var el=$(id||"toast"); el.textContent=msg; el.classList.add("on"); clearTimeout(tT); tT=setTimeout(function(){el.classList.remove("on");},2400);}
+
+function parseNums(s){
+  var set={}, bad=[];
+  s.split(/[\s,，、/]+/).forEach(function(tok){
+    if(!tok)return; var m=tok.match(/^(\d+)(?:[-~](\d+))?$/);
+    if(!m){bad.push(tok);return;}
+    var a=+m[1], b=m[2]?+m[2]:a; if(a>b){var t=a;a=b;b=t;}
+    if(a<1||b>N){bad.push(tok);return;}
+    for(var i=a;i<=b;i++)set[i]=1;
+  });
+  return {nums:Object.keys(set).map(Number),bad:bad};
+}
+
+/* ---------- 카드 그림 저장 (IndexedDB, 이 브라우저에만) ----------
+   키 = 카드 번호, 값 = {b: JPEG Blob, t: 넣은 시각} */
+var artDB=null, artURL={};
+function artOpen(){
+  if(artDB)return Promise.resolve(artDB);
+  return new Promise(function(ok,no){
+    if(!window.indexedDB)return no(new Error("no idb"));
+    var q=indexedDB.open("ttuka-art",1);
+    q.onupgradeneeded=function(){q.result.createObjectStore("s4");};
+    q.onsuccess=function(){artDB=q.result;ok(artDB);};
+    q.onerror=function(){no(q.error);};
+  });
+}
+function artTx(mode,fn){return artOpen().then(function(db){return new Promise(function(ok,no){var tx=db.transaction("s4",mode),st=tx.objectStore("s4"),res=fn(st);tx.oncomplete=function(){ok(res&&res.result!==undefined?res.result:res);};tx.onerror=function(){no(tx.error);};});});}
+function artGet(n){return artTx("readonly",function(st){return st.get(n);});}
+function artPutMany(list){return artTx("readwrite",function(st){list.forEach(function(x){st.put({b:x.b,t:Date.now()},x.n);if(artURL[x.n]){URL.revokeObjectURL(artURL[x.n]);delete artURL[x.n];}});});}
+function artUsage(){return artOpen().then(function(db){return new Promise(function(ok){var n=0,sz=0,q=db.transaction("s4").objectStore("s4").openCursor();q.onsuccess=function(){var c=q.result;if(c){n++;sz+=c.value.b.size;c.continue();}else ok({n:n,sz:sz});};q.onerror=function(){ok({n:0,sz:0});};});});}
+function artWipe(){Object.keys(artURL).forEach(function(k){URL.revokeObjectURL(artURL[k]);});artURL={};return artTx("readwrite",function(st){st.clear();});}
+function artSrc(n){if(artURL[n])return Promise.resolve(artURL[n]);return artGet(n).then(function(v){if(!v)return null;artURL[n]=URL.createObjectURL(v.b);artURL[n+"t"]=v.t;return artURL[n];});}
+/* 시작할 때 저장된 그림을 모두 읽어 칸에 깐다 */
+function artLoadAll(){return artOpen().then(function(db){return new Promise(function(ok){var q=db.transaction("s4").objectStore("s4").openCursor();q.onsuccess=function(){var c=q.result;if(c){var n=c.key;if(!artURL[n]){artURL[n]=URL.createObjectURL(c.value.b);artURL[n+"t"]=c.value.t;}c.continue();}else ok();};q.onerror=function(){ok();};});});}
+function showArtUse(){artUsage().then(function(u){$("artUse").textContent=u.n?"저장된 그림 "+u.n+"장 · 약 "+Math.max(1,Math.round(u.sz/1024))+"KB":"저장된 그림 없음";$("artWipe").disabled=!u.n;},function(){$("artUse").textContent="이 브라우저에서는 그림을 저장할 수 없어요.";$("artWipe").disabled=true;});}
+/* 캡처에서 카드 한 장을 잘라 가로 200px JPEG 로 */
+function cutArt(full,r){
+  var W=r[2]-r[0],H=r[3]-r[1],w=200,h=Math.round(H*200/W),c=document.createElement("canvas");c.width=w;c.height=h;
+  c.getContext("2d").drawImage(full.canvas,r[0],r[1],W,H,0,0,w,h);
+  return new Promise(function(ok){c.toBlob(function(b){ok(b);},"image/jpeg",.82);});
+}
+
+/* ---------- 사진으로 넣기 ----------
+   게임 앨범 세트 화면(보라 바탕 + 카드 3×3)을 읽는다.
+   1) 보라 바탕을 지운 나머지에서 카드 9칸 위치를 찾는다.
+   2) 카드 속이 청록 뒷면이면 없는 카드, 주황 뒷면이면 없는 골드 카드.
+   3) 아래 "NO.xx" 를 글자 인식으로 읽어 몇 번째 세트인지 정한다(여러 칸 다수결).
+   4) 오른쪽 아래 검은 배지 "xN" 의 숫자를 읽어 장수로 쓴다. 배지가 없으면 1장.
+   5) 밀봉 카드는 무지개 슬리브(안쪽 남색 테두리 + 아래 걸쇠)에 들어 있고 카드가 83% 크기로 작아진다 → 밀봉.
+   6) 아래 이름 띠가 왼쪽→오른쪽으로 색이 바뀌는 무지갯빛이면 홀로 (보통 띠는 한 가지 색). */
+var OCR_SRC="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js", ocrWorker=null, impResults=[], impRun=0;
+function loadOcr(){
+  if(ocrWorker)return Promise.resolve(ocrWorker);
+  return new Promise(function(ok,no){
+    if(window.Tesseract)return ok();
+    var sc=document.createElement("script"); sc.src=OCR_SRC; sc.onload=function(){ok();}; sc.onerror=function(){no(new Error("net"));}; document.head.appendChild(sc);
+  }).then(function(){return Tesseract.createWorker("eng");}).then(function(w){ocrWorker=w;return w;});
+}
+function isPurple(r,g,b){return b>180&&r<150&&g<130&&b-r>70;}
+function runsOf(arr,test,minLen){var out=[],s=-1;for(var i=0;i<=arr.length;i++){var c=i<arr.length&&test(arr[i]);if(c&&s<0)s=i;if(!c&&s>=0){if(i-s>=minLen)out.push([s,i]);s=-1;}}return out;}
+function findGrid(bmp){
+  var w=360,h=Math.round(bmp.height*360/bmp.width),c=document.createElement("canvas");c.width=w;c.height=h;
+  var g=c.getContext("2d",{willReadFrequently:true});g.drawImage(bmp,0,0,w,h);var d=g.getImageData(0,0,w,h).data;
+  function P(x,y){var i=(y*w+x)*4;return isPurple(d[i],d[i+1],d[i+2]);}
+  var best=0,by=0;for(var y=0;y<h;y++){var n=0;for(var x=0;x<w;x++)if(P(x,y))n++;if(n>best){best=n;by=y;}}
+  var x0=w,x1=0;for(x=0;x<w;x++)if(P(x,by)){if(x<x0)x0=x;x1=x;}
+  var pw=x1-x0+1;if(pw<w*.5)return null;
+  var rows=[];for(y=0;y<h;y++){n=0;for(x=x0;x<=x1;x++)if(P(x,y))n++;rows.push(n/pw);}
+  var y0=0;while(y0<h&&rows[y0]<.8)y0++;
+  var rr=runsOf(rows.slice(y0),function(v){return v<.5;},Math.round(pw*.15)).slice(0,3);
+  if(rr.length<3)return null;
+  var k=bmp.width/w,rects=[];
+  for(var i=0;i<3;i++){
+    var a=rr[i][0]+y0,b=rr[i][1]+y0,cols=[];
+    for(x=x0;x<=x1;x++){n=0;for(y=a;y<b;y++)if(!P(x,y))n++;cols.push(n/(b-a));}
+    var cr=runsOf(cols,function(v){return v>.6;},Math.round(pw*.12)).slice(0,3);
+    if(cr.length<3)return null;
+    cr.forEach(function(q){rects.push([Math.round((q[0]+x0)*k),Math.round(a*k),Math.round((q[1]+x0)*k),Math.round(b*k)]);});
+  }
+  return rects;
+}
+/* 밀봉 슬리브가 있으면 칸 위치가 어긋나게 잡힌다 → 너비·높이가 제대로 잡힌 칸으로 열·줄 중심을 다시 정한다 */
+function canonGrid(R){
+  var W0=0,H0=0;R.forEach(function(r){W0=Math.max(W0,r[2]-r[0]);H0=Math.max(H0,r[3]-r[1]);});
+  function med(a){if(!a.length)return null;a.sort(function(x,y){return x-y;});return a[a.length>>1];}
+  var cx=[],cy=[],i,j;
+  for(j=0;j<3;j++){var a=[];for(i=0;i<3;i++){var q=R[i*3+j];if(q[2]-q[0]>=W0*.98)a.push((q[0]+q[2])/2);}cx.push(med(a));}
+  for(i=0;i<3;i++){var b=[];for(j=0;j<3;j++){var q2=R[i*3+j];if(q2[3]-q2[1]>=H0*.98)b.push((q2[1]+q2[3])/2);}cy.push(med(b));}
+  [cx,cy].forEach(function(a){if(a[1]===null&&a[0]!==null&&a[2]!==null)a[1]=(a[0]+a[2])/2;if(a[0]===null&&a[1]!==null&&a[2]!==null)a[0]=2*a[1]-a[2];if(a[2]===null&&a[0]!==null&&a[1]!==null)a[2]=2*a[1]-a[0];});
+  if(cx.indexOf(null)>=0||cy.indexOf(null)>=0)return R;
+  /* 제대로 잡힌 칸은 그대로 두고, 어긋난 칸만 바로잡은 자리로 바꾼다 */
+  var out=[];for(i=0;i<3;i++)for(j=0;j<3;j++){var o=R[i*3+j];out.push(o[2]-o[0]>=W0*.98&&o[3]-o[1]>=H0*.98?o:[Math.round(cx[j]-W0/2),Math.round(cy[i]-H0/2),Math.round(cx[j]+W0/2),Math.round(cy[i]+H0/2)]);}
+  return out;
+}
+/* 슬리브 안쪽 남색 테두리: 카드 좌우 가장자리(3.5~7%) 띠에 남색이 8% 넘게 있으면 밀봉 (보통 카드는 0%) */
+function sleeveOf(full,r){
+  var n=0,v=0;[[.035,.07],[.93,.965]].forEach(function(xx){var c=cropData(full,r,xx[0],.25,xx[1],.75);for(var i=0;i<c.d.length;i+=4){var R=c.d[i],G=c.d[i+1],B=c.d[i+2];n++;if(Math.max(R,G,B)<120&&B>R+15&&B>=G)v++;}});
+  return v/n>.08;
+}
+function innerRect(r){var cx=(r[0]+r[2])/2,cy=(r[1]+r[3])/2,W=(r[2]-r[0])*.83,H=(r[3]-r[1])*.83;return [Math.round(cx-W/2),Math.round(cy-H/2),Math.round(cx+W/2),Math.round(cy+H/2)];}
+/* 이름 띠(세로 79.5~86%)를 32칸으로 나눠 칸마다 색상(hue)을 내고, 가장 먼 두 칸의 차이가 20~100°면 홀로.
+   캡처 21장 실측: 보통 띠 1~14°, 홀로 띠 27~39°. 100° 넘는 건 화면 위에 다른 것이 덮인 경우라 뺀다. */
+function holoOf(full,r){
+  var c=cropData(full,r,.18,.795,.82,.86),w=c.w,h=c.h,d=c.d,cols=32,hs=[];
+  for(var k=0;k<cols;k++){var sx=0,sy=0,m=0,x0=Math.floor(k*w/cols),x1=Math.floor((k+1)*w/cols);
+    for(var y=0;y<h;y+=2)for(var x=x0;x<x1;x+=2){var i=(y*w+x)*4,R=d[i]/255,G=d[i+1]/255,B=d[i+2]/255,mx=Math.max(R,G,B),mn=Math.min(R,G,B);
+      if(mx<.3||mx-mn<.15*mx)continue;var hh=mx===R?((G-B)/(mx-mn))%6:mx===G?(B-R)/(mx-mn)+2:(R-G)/(mx-mn)+4;hh=hh*Math.PI/3;sx+=Math.cos(hh);sy+=Math.sin(hh);m++;}
+    if(m>=3)hs.push(Math.atan2(sy,sx));}
+  if(hs.length<8)return false;
+  var mxd=0;for(var a=0;a<hs.length;a++)for(var b=a+1;b<hs.length;b++){var dd=Math.abs(hs[a]-hs[b]);dd=Math.min(dd,2*Math.PI-dd);if(dd>mxd)mxd=dd;}
+  mxd=mxd*180/Math.PI;return mxd>=20&&mxd<=100;
+}
+function cropData(full,r,fx0,fy0,fx1,fy1){
+  var W=r[2]-r[0],H=r[3]-r[1],x=Math.round(r[0]+W*fx0),y=Math.round(r[1]+H*fy0),cw=Math.max(1,Math.round(W*(fx1-fx0))),ch=Math.max(1,Math.round(H*(fy1-fy0)));
+  return {x:x,y:y,w:cw,h:ch,d:full.getImageData(x,y,cw,ch).data};
+}
+function backKind(full,r){
+  var c=cropData(full,r,.15,.22,.85,.78),t=0,o=0,n=0;
+  for(var i=0;i<c.d.length;i+=16){var R=c.d[i],G=c.d[i+1],B=c.d[i+2];n++;if(G>140&&B>150&&R<120)t++;if(R>200&&G>110&&G<190&&B<120)o++;}
+  return t/n>.6?"teal":o/n>.6?"orange":"";
+}
+function binCanvas(full,x,y,w,h,test,scale){
+  var d=full.getImageData(x,y,w,h),a=d.data;
+  for(var i=0;i<a.length;i+=4){var l=.3*a[i]+.59*a[i+1]+.11*a[i+2],v=test(l)?0:255;a[i]=a[i+1]=a[i+2]=v;a[i+3]=255;}
+  var c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").putImageData(d,0,0);
+  var big=document.createElement("canvas");big.width=w*scale;big.height=h*scale;var g=big.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,big.width,big.height);g.drawImage(c,0,0,big.width,big.height);
+  return big;
+}
+/* 오른쪽 아래 검은 배지 "[카드 아이콘] xN" 찾기 → "xN" 글자 부분을 흑백으로 잘라 돌려줌 (배지 없으면 null)
+   배지는 카드 안에서 늘 같은 자리에 있다(캡처 15장 실측: 가로 64.7~99.5%, 세로 65.5~76.5%, 글자 82.5~97.8%).
+   그 자리가 검정 27% 이상 + 흰색 20% 이상이면 배지로 본다. */
+function badgeDigits(full,r){
+  var c=cropData(full,r,.64,.645,.97,.745),d=c.d,n=0,b=0,wt=0;
+  for(var i=0;i<d.length;i+=8){n++;var mx=Math.max(d[i],d[i+1],d[i+2]),mn=Math.min(d[i],d[i+1],d[i+2]);if(mx<60)b++;if(mn>190)wt++;}
+  if(b/n<.27||wt/n<.2)return null;
+  var W=r[2]-r[0],H=r[3]-r[1],x=Math.round(r[0]+W*.785),y=Math.round(r[1]+H*.662),w=Math.round(W*.197),h=Math.round(H*.094);
+  return padCanvas(binCanvas(full,x,y,w,h,function(l){return l>170;},3));
+}
+/* 글자 인식이 잘 되도록 둘레에 흰 여백을 준다 */
+function padCanvas(cv){var p=Math.round(cv.height*.4),o=document.createElement("canvas");o.width=cv.width+p*2;o.height=cv.height+p*2;var g=o.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,o.width,o.height);g.drawImage(cv,p,p);return o;}
+function noCanvas(full,r,back){
+  var W=r[2]-r[0],H=r[3]-r[1],x=Math.round(r[0]+W*.22),y=Math.round(r[1]+H*.885),w=Math.round(W*.56),h=Math.round(H*.095);
+  return binCanvas(full,x,y,w,h,back?function(l){return l>200;}:function(l){return l<185;},3);
+}
+function ocr(w,canvas,wl){return w.setParameters({tessedit_char_whitelist:wl,tessedit_pageseg_mode:"7"}).then(function(){return w.recognize(canvas);}).then(function(r){return r.data.text.trim();});}
+function analyzeImage(file,w){
+  return createImageBitmap(file).then(function(bmp){
+    var res={name:file.name,set:-1,cards:[],err:""};
+    var rects=findGrid(bmp);
+    if(!rects){res.err="카드 9장을 찾지 못했어요. 세트 화면 전체가 보이게, 넘기는 중이 아닐 때 캡처해 주세요.";return res;}
+    var c=document.createElement("canvas");c.width=bmp.width;c.height=bmp.height;var full=c.getContext("2d",{willReadFrequently:true});full.drawImage(bmp,0,0);
+    rects=canonGrid(rects);
+    var cuts=[];
+    rects=rects.map(function(r,i){
+      var seal=sleeveOf(full,r),q=seal?innerRect(r):r,b=seal?"":backKind(full,q);
+      res.cards.push({back:b,count:b?0:1,unsure:false,seal:seal,holo:!b&&holoOf(full,q),img:null});
+      if(!b)cuts.push(cutArt(full,r).then(function(bl){res.cards[i].img=bl;}));
+      return q;
+    });
+    var votes={},chain=Promise.resolve();
+    rects.forEach(function(r,i){
+      chain=chain.then(function(){
+        var top=Object.keys(votes).sort(function(a,b){return votes[b]-votes[a];})[0];
+        if(top!==undefined&&votes[top]>=2)return;
+        return ocr(w,noCanvas(full,r,res.cards[i].back),"NO.0123456789").then(function(t){
+          var m=t.match(/(\d{1,3})\s*$/);if(!m)return;var num=+m[1],s=(num-1-i)/9;
+          if(num>=1&&num<=N&&s===Math.floor(s))votes[s]=(votes[s]||0)+1;
+        });
+      });
+    });
+    rects.forEach(function(r,i){
+      chain=chain.then(function(){
+        if(res.cards[i].back)return;
+        var dc=badgeDigits(full,r);if(!dc)return;
+        return ocr(w,dc,"x0123456789").then(function(t){var m=t.replace(/\s/g,"").match(/(\d{1,2})$/),v=m?parseInt(m[1],10):NaN;if(v>=2&&v<=20)res.cards[i].count=v;else if(v>20){res.cards[i].count=Math.max(2,v%10);res.cards[i].unsure=true;}else{res.cards[i].count=2;res.cards[i].unsure=true;}});
+      });
+    });
+    return chain.then(function(){return Promise.all(cuts);}).then(function(){
+      var top=Object.keys(votes).sort(function(a,b){return votes[b]-votes[a];})[0];
+      if(top!==undefined)res.set=+top;
+      /* 주황 뒷면(골드)이 골드 번호 자리와 맞는지 확인 */
+      if(res.set>=0)res.cards.forEach(function(cd,i){var n=res.set*9+i+1;if(cd.back==="orange"&&!isGold(n))cd.unsure=true;if(cd.back==="teal"&&isGold(n))cd.unsure=true;});
+      return res;
+    });
+  });
+}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function renderImp(){
+  var list=$("impList");list.innerHTML="";var seen={},changes=0;
+  for(var j=impResults.length-1;j>=0;j--){var rs=impResults[j];rs.dup=rs.set>=0&&seen[rs.set];if(rs.set>=0)seen[rs.set]=1;}
+  impResults.forEach(function(rs,j){
+    var box=document.createElement("div");box.className="imp-set"+(rs.dup||rs.err?" skip":"");
+    var h=document.createElement("h3");
+    if(rs.err){h.textContent="읽지 못한 사진";box.appendChild(h);var p=document.createElement("p");p.className="warn";p.textContent=rs.err;box.appendChild(p);list.appendChild(box);return;}
+    var sm=document.createElement("small");
+    if(rs.set>=0){h.textContent=setName(rs.set)+" ";sm.textContent=(rs.set*9+1)+"–"+(rs.set*9+9)+"번"+(rs.dup?" · 같은 세트 사진이 뒤에 또 있어서 건너뜀":"");}
+    else{h.textContent="세트를 못 알아봤어요 ";sm.textContent="골라 주세요";}
+    h.appendChild(sm);
+    var sel=document.createElement("select");sel.setAttribute("aria-label","세트 고르기");sel.innerHTML='<option value="-1">세트 고르기</option>'+Array.apply(null,{length:SETS}).map(function(_,s){return '<option value="'+s+'"'+(s===rs.set?" selected":"")+">"+esc(setName(s))+"</option>";}).join("");
+    sel.addEventListener("change",function(){rs.set=+this.value;renderImp();});
+    h.appendChild(sel);box.appendChild(h);
+    var row=document.createElement("div");row.className="imp-row";
+    rs.cards.forEach(function(cd,i){
+      var n=rs.set>=0?rs.set*9+i+1:0, cell=document.createElement("label");cell.className="imp-c"+(cd.unsure?" unsure":"");
+      var s=document.createElement("select");s.setAttribute("aria-label",(n?n+"번":(i+1)+"번째 칸")+" 장수");
+      for(var v=0;v<=20;v++){var o=document.createElement("option");o.value=v;o.textContent=v;if(v===cd.count)o.selected=true;s.appendChild(o);}
+      s.className=(cd.count?"has":"")+(n&&isGold(n)?" gold":"");
+      s.addEventListener("change",function(){cd.count=+this.value;cd.unsure=false;renderImp();});
+      cell.appendChild(s);
+      /* 홀로·밀봉: 누를 때마다 없음 → 홀로 → 홀로+밀봉 → 밀봉 → 없음 */
+      var hb=document.createElement("button");hb.type="button";hb.className="imp-hs"+(cd.holo?" holo":"")+(cd.seal?" seal":"");hb.disabled=!cd.count;
+      hb.setAttribute("aria-label",(n?n+"번":(i+1)+"번째 칸")+" 홀로·밀봉: "+(cd.holo&&cd.seal?"홀로, 밀봉":cd.holo?"홀로":cd.seal?"밀봉":"없음"));
+      hb.innerHTML=cd.seal?LOCK:"";
+      hb.addEventListener("click",function(e){e.preventDefault();var st=(cd.holo?1:0)+(cd.seal?2:0),nx={0:1,1:3,3:2,2:0}[st];cd.holo=!!(nx&1);cd.seal=!!(nx&2);renderImp();});
+      cell.appendChild(hb);
+      var cap=document.createElement("span");cap.textContent=n||"?";cell.appendChild(cap);
+      if(n&&!rs.dup&&(K(n)!==cd.count||(cd.count&&(SL(n)!==(cd.seal?1:0)||(cd.holo&&!H(n)))))){cell.classList.add("chg");changes++;}
+      row.appendChild(cell);
+    });
+    box.appendChild(row);list.appendChild(box);
+  });
+  $("impApply").disabled=!changes;
+  $("impApply").textContent=changes?"반영하기 ("+changes+"칸 바뀜)":"바뀌는 칸 없음";
+}
+function runImport(files){
+  if(!files.length)return;
+  if(!$("imp").open)$("imp").showModal();
+  var st=$("impSt"),bar=$("impBar"),total=files.length,done=0,run=impRun;
+  bar.hidden=false;bar.firstElementChild.style.width="0";
+  st.innerHTML=ocrWorker?"사진 읽는 중…":"글자 인식 도구를 내려받는 중이에요(처음 한 번)…";
+  $("impApply").disabled=true;
+  loadOcr().then(function(w){
+    var chain=Promise.resolve();
+    [].forEach.call(files,function(f){
+      chain=chain.then(function(){st.innerHTML="사진 읽는 중… <b>"+(done+1)+"/"+total+"</b>";return analyzeImage(f,w);})
+        .then(function(rs){if(run!==impRun)return;impResults.push(rs);done++;bar.firstElementChild.style.width=(done/total*100)+"%";renderImp();})
+        .catch(function(){if(run!==impRun)return;impResults.push({name:f.name,err:"이 사진을 열지 못했어요.",cards:[]});done++;renderImp();});
+    });
+    return chain;
+  }).then(function(){
+    if(run!==impRun)return;
+    var ok=impResults.filter(function(r){return !r.err&&r.set>=0&&!r.dup;}).length;
+    st.innerHTML="사진 <b>"+impResults.length+"장</b>을 읽어 세트 "+ok+"개를 알아봤어요. 빨간 점은 지금과 장수가 다른 칸이에요. 틀린 칸은 눌러서 고친 뒤 반영하세요.";
+    bar.hidden=true;
+  },function(){
+    st.innerHTML="글자 인식 도구를 내려받지 못했어요. 인터넷에 연결된 상태에서 다시 해 주세요.";bar.hidden=true;
+  });
+}
+function applyImport(){
+  var batch=[],arts=[];
+  impResults.forEach(function(rs){
+    if(rs.err||rs.dup||rs.set<0)return;
+    /* 홀로: 사진에 보이면 최소 1장, 안 보이면 적어 둔 값 유지. 밀봉: 슬리브가 보이면 1, 아니면 0 */
+    rs.cards.forEach(function(cd,i){var n=rs.set*9+i+1,k=cd.count;change(n,k,Math.min(cd.holo?Math.max(H(n),1):H(n),k),k&&cd.seal?1:0,batch);if(k&&cd.img)arts.push({n:n,b:cd.img});});
+  });
+  if(arts.length)artPutMany(arts).then(function(){showArtUse();return artLoadAll();}).then(renderSets,function(){toast("그림은 저장하지 못했어요(브라우저 저장 공간 문제)");});
+  if(batch.length){pushUndo(batch);renderSets();}
+  $("imp").close();impResults=[];
+  toast(batch.length+"칸 반영했어요"+(batch.length?" · 되돌리기로 한 번에 취소할 수 있어요":""));
+}
+
+/* ---------- 이벤트 ---------- */
+function pressGroup(el,attr,val){[].forEach.call(el.children,function(x){x.setAttribute(attr,String(x===val));});}
+function bind(){
+  $("tabs").addEventListener("click",function(e){var b=e.target.closest("[data-tab]");if(!b)return;tab=b.dataset.tab;pressGroup(this,"aria-pressed",b);closeEdit(true);renderSets();});
+  $("modeSeg").addEventListener("click",function(e){var b=e.target.closest("[data-mode]");if(!b)return;mode=b.dataset.mode;pressGroup(this,"aria-pressed",b);});
+  $("undo").addEventListener("click",function(){var u=undoStack.pop();if(!u)return;u.slice().reverse().forEach(restore);save();renderSets();toast("되돌렸어요");});
+
+  $("footEdit").addEventListener("click",function(e){
+    var b=e.target.closest("[data-ed]"); if(!b||!editing)return; var n=editing.n, d=+b.dataset.d;
+    if(b.dataset.ed==="k")editPut(K(n)+d,H(n),SL(n)); else { var h=Math.max(0,H(n)+d); editPut(Math.max(K(n),h),h,SL(n)); }
+  });
+  $("edK").addEventListener("input",function(){if(this.value!==""&&editing)editPut(+this.value,H(editing.n),SL(editing.n));});
+  $("edH").addEventListener("input",function(){if(this.value!==""&&editing){var n=editing.n,h=+this.value;editPut(Math.max(K(n),h),h,SL(n));}});
+  $("edS").addEventListener("click",function(){if(!editing)return;var n=editing.n;if(SL(n))editPut(K(n),H(n),0);else editPut(Math.max(K(n),1),H(n),1);});
+  /* Enter 기본 동작을 막아야 닫힌 뒤 포커스가 간 칸이 눌리지 않는다 */
+  ["edK","edH"].forEach(function(id){$(id).addEventListener("keydown",function(e){if(e.key==="Enter"||e.key==="Escape"){e.preventDefault();closeEdit();}});});
+  $("edDone").addEventListener("click",function(){closeEdit();});
+  $("edMemo").addEventListener("input",function(){if(!editing)return;var n=editing.n,v=this.value.trim();if(v)S.memo[n]=v;else delete S.memo[n];save();renderCell(n);});
+  $("edMemo").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key==="Escape"){e.preventDefault();this.blur();closeEdit();}});
+
+  $("photoBtn").addEventListener("click",function(){$("photoIn").click();});
+  $("edArt").addEventListener("click",function(){if(!editing)return;var n=editing.n;var im=new Image();im.src=artURL[n];im.alt=n+"번 카드 그림";$("artBox").replaceChildren(im);$("artH").textContent=n+"번 · "+star(n)+"성"+(isGold(n)?" 골드":"");$("artDlg").showModal();});
+  $("artClose").addEventListener("click",function(){$("artDlg").close();});
+  $("artTools").addEventListener("toggle",function(){if(this.open){showArtUse();$("artOn").checked=!!S.opt.art;}});
+  $("artOn").addEventListener("change",function(){S.opt.art=this.checked;save();renderSets();});
+  $("artWipe").addEventListener("click",function(){if(!confirm("저장된 카드 그림을 모두 지울까요? (체크한 장수는 그대로예요)"))return;artWipe().then(function(){showArtUse();renderSets();toast("그림을 모두 지웠어요");});});
+  $("impMore").addEventListener("click",function(){$("photoIn").click();});
+  $("photoIn").addEventListener("change",function(){var fs=[].slice.call(this.files);this.value="";if(!$("imp").open){impRun++;impResults=[];$("impList").innerHTML="";}runImport(fs);});
+  $("impClose").addEventListener("click",function(){$("imp").close();});
+  $("impApply").addEventListener("click",applyImport);
+  $("openGen").addEventListener("click",function(){syncGenUI();refreshOut();$("gen").showModal();});
+  $("genClose").addEventListener("click",function(){$("gen").close();});
+  $("gen").addEventListener("click",function(e){if(e.target===this)this.close();});
+  $("fmt").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;S.opt.fmt=b.dataset.v;save();syncGenUI();refreshOut();});
+  $("starsOn").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var v=+b.dataset.v,a=S.opt.starsOn,i=a.indexOf(v);if(i>=0){if(a.length===1){toast("성급을 하나 이상 남겨 주세요","toast2");return;}a.splice(i,1);}else{a.push(v);a.sort();}save();syncGenUI();refreshOut();});
+  [["oMiss","miss"],["oSpare","spare"],["oHolo","holo"],["oGold","gold"]].forEach(function(p){$(p[0]).addEventListener("change",function(){S.opt[p[1]]=this.checked;save();refreshOut();});});
+  $("oHead").addEventListener("input",function(){S.opt.head=this.value;save();refreshOut();});
+  $("out").addEventListener("input",function(){$("outLen").textContent=this.value.length+"자";});
+  $("copy").addEventListener("click",function(){var t=$("out").value;if(!t.trim()){toast("넣을 것을 하나 이상 골라 주세요","toast2");return;}copyText(t,"toast2");});
+  if(navigator.share){$("share").hidden=false;$("share").addEventListener("click",function(){navigator.share({text:$("out").value}).catch(function(){});});}
+
+  $("bulkGo").addEventListener("click",function(){
+    var r=parseNums($("bulkIn").value), how=document.querySelector('input[name=bulkHow]:checked').value;
+    if(!r.nums.length){toast(r.bad.length?"알아볼 수 없는 번호: "+r.bad.slice(0,3).join(" "):"번호를 적어 주세요");return;}
+    var batch=[];
+    r.nums.forEach(function(n){var k=K(n),h=H(n),s=SL(n);
+      if(how==="set1")change(n,Math.max(1,k),h,s,batch);
+      else if(how==="add")change(n,k+1,h,s,batch);
+      else if(how==="seal")change(n,Math.max(k,1),h,1,batch);
+      else change(n,0,0,0,batch);});
+    if(batch.length){pushUndo(batch);renderSets();}
+    toast(batch.length+"장 바꿨어요"+(r.bad.length?" · 알아볼 수 없는 값 "+r.bad.length+"개":""));
+  });
+  $("starStart").addEventListener("click",function(){starFix=true;$("starBanner").hidden=false;renderSets();$("starBanner").scrollIntoView({behavior:"smooth",block:"center"});});
+  $("starDone").addEventListener("click",function(){starFix=false;$("starBanner").hidden=true;renderSets();toast("성급을 저장했어요");});
+  $("starReset").addEventListener("click",function(){if(!Object.keys(S.fix).length){toast("고친 성급이 없어요");return;}if(confirm("고친 성급·골드 표시를 모두 처음대로 돌릴까요?")){S.fix={};save();renderSets();toast("처음대로 돌렸어요");}});
+  $("bkCopy").addEventListener("click",function(){var t="TTUKA2:"+btoa(unescape(encodeURIComponent(JSON.stringify(S))));copyText(t,"toast","백업 문자열을 복사했어요. 메모장 등에 붙여 두세요.");});
+  $("bkLoad").addEventListener("click",function(){
+    var t=$("bkIn").value.trim().replace(/^TTUKA2:/,"");
+    try{var o=JSON.parse(decodeURIComponent(escape(atob(t))));if(!o||o.v!==2)throw 0;
+      if(!confirm("지금 체크한 내용을 백업 내용으로 바꿀까요?"))return;
+      var d=blank();merge(d,o);S=d;undoStack=[];save();renderSets();$("bkIn").value="";toast("불러왔어요");
+    }catch(e){toast("백업 문자열이 올바르지 않아요. 처음부터 끝까지 다 붙여 넣었는지 확인해 주세요.");}
+  });
+  $("wipe").addEventListener("click",function(){if(!confirm("장수·홀로·밀봉 체크와 카드 메모를 모두 지울까요?\n(장수·홀로·밀봉은 되돌리기로 복구할 수 있지만, 메모는 복구되지 않아요)"))return;var batch=[];for(var n=1;n<=N;n++)if(K(n))batch.push(snap(n));S.k={};S.h={};S.s={};S.memo={};if(batch.length)pushUndo(batch);save();renderSets();toast("모두 지웠어요");});
+}
+
+build(); bindCells(); bind(); renderSets();
+artLoadAll().then(renderSets,function(){});
+if(!storeOK)$("storeBanner").hidden=false;
+})();
+</script>
+</body>
+</html>
