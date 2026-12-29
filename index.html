@@ -254,11 +254,16 @@ dialog[open]{animation:up .32s var(--ease)}
 .bd-cards summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s var(--ease);flex:none}
 .bd-cards[open] summary::after{transform:rotate(-135deg)}
 .bd-cards ul{list-style:none;display:grid;padding:0 8px 8px}
-.bd-cards li button{width:100%;display:flex;gap:10px;align-items:baseline;text-align:left;min-height:40px;padding:8px 6px;border-top:1px solid var(--rule);font-size:14px}
-.bd-cards li:first-child button{border-top:0}
-.bd-cards li b{flex:none;min-width:84px;font-weight:800;color:var(--ink)}
-.bd-cards li b.g{color:var(--gold-deep)}
-.bd-cards li span{color:var(--ink-2);overflow-wrap:anywhere}
+/* 카드별 줄: 왼쪽 카드 번호(누르면 그 카드 글만), 오른쪽 사람 단추(누르면 UID 복사) */
+.bd-cards li.card{display:grid;grid-template-columns:64px 1fr;gap:6px 8px;align-items:start;padding:8px 6px;border-top:1px solid var(--rule)}
+.bd-cards li.card:first-child{border-top:0}
+.bd-cards li.card>button{min-height:36px;display:grid;justify-items:start;align-content:center;text-align:left;font-size:15px;font-weight:800;color:var(--ink);line-height:1.25}
+.bd-cards li.card>button small{font-size:12px;font-weight:700;color:var(--ink-2)}
+.bd-cards li.card>button.g small{color:var(--gold-deep)}
+.bd-cards li.card>button.g{color:var(--gold-deep)}
+.bd-ppl{display:flex;flex-wrap:wrap;gap:6px}
+.bd-ppl button{display:inline-flex;align-items:baseline;gap:5px;min-height:36px;padding:7px 11px;border:1.5px solid var(--rule-2);border-radius:999px;background:#fff;font-size:13px;font-weight:800;color:var(--ink);text-align:left}
+.bd-ppl button small{font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .bd-tag.both{background:var(--red)}
 .bd-share{border:1.5px solid var(--rule-2);border-radius:12px;background:#fff;padding:10px 14px;display:grid;gap:8px}
 .bd-share.on{border-color:var(--ink)}
@@ -269,7 +274,8 @@ dialog[open]{animation:up .32s var(--ease)}
 .bd-share-st b{color:var(--ink)}
 .bd-share-f{display:grid;gap:10px}
 .bd-share-f .btn{flex:1}
-.bd-view{padding:0 14px 8px}
+.bd-view{padding:0 14px 6px}
+.bd-view-help{padding:0 14px 4px}
 .bd-view button{min-height:34px;font-size:13px}
 .bd-cards li.person{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 6px;border-top:1px solid var(--rule);font-size:13px}
 .bd-cards li.person:first-child{border-top:0}
@@ -589,6 +595,7 @@ body.editing .toast{bottom:calc(var(--edit-h,190px) + 16px + env(safe-area-inset
         <button data-v="give" aria-pressed="false">줄 카드</button>
         <button data-v="person" aria-pressed="false">사람별</button>
       </div>
+      <p class="bd-help bd-view-help" id="bdViewHelp">이름을 누르면 UID가 복사돼요.</p>
       <ul id="bdCardList"></ul>
     </details>
     <p class="bd-st" id="bdSt" role="status"></p>
@@ -1311,15 +1318,22 @@ function bdRenderCards(){
   if(bd.view==="card"&&!rows.length&&grows.length)bd.view="give";
   if(bd.view==="give"&&!grows.length&&rows.length)bd.view="card";
   pressGroup($("bdView"),"aria-pressed",$("bdView").querySelector('[data-v="'+bd.view+'"]'));
-  ul.replaceChildren();
+  ul.replaceChildren(); $("bdViewHelp").hidden=bd.view==="person";
   if(bd.view==="card"||bd.view==="give"){
     var give=bd.view==="give";
     (give?grows:rows).filter(function(r){return !(q>0)||r.n===q;}).forEach(function(r){
-      var li=bdEl("li"), b=bdEl("button"); b.type="button";
-      var lab=bdEl("b",isGold(r.n)?"g":null,r.n+"번 · "+star(r.n)+"성"+(isGold(r.n)?" 골드":""));
-      b.append(lab,bdEl("span",null,r.h.map(function(x){return x.nick;}).join(", ")+(give?" 찾음":"")));
+      var li=bdEl("li","card"), b=bdEl("button",isGold(r.n)?"g":null,r.n+"번"); b.type="button";
+      b.append(bdEl("small",null,star(r.n)+"성"+(isGold(r.n)?" 골드":"")));
+      b.setAttribute("aria-label",r.n+"번 카드 글만 보기");
       b.onclick=function(){bdShowCard(r.n,give?"give":"card");};
-      li.append(b); ul.append(li);
+      var ppl=bdEl("div","bd-ppl");
+      r.h.forEach(function(x){
+        var pb=bdEl("button",null,x.nick); pb.type="button";
+        pb.append(bdEl("small",null,"UID "+x.uid)); pb.setAttribute("aria-label",x.nick+" UID "+x.uid+" 복사");
+        pb.onclick=function(){copyText(x.uid,"toast3","UID "+x.uid+" 복사했어요");};
+        ppl.append(pb);
+      });
+      li.append(b,ppl); ul.append(li);
     });
     if(!ul.children.length)ul.append(bdEl("li","bd-st",give?(q>0?q+"번을 찾는 사람이 아직 없어요.":"내 카드를 찾는 사람이 아직 없어요."):(q>0?q+"번을 가진 사람이 아직 없어요.":"내가 없는 카드를 가진 사람이 아직 없어요.")));
     return;
