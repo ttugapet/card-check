@@ -40,7 +40,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .top .sum b{color:#fff;font-weight:800}
 /* 진행 막대 = OMR 타이밍 마크: 세트마다 검은 사각, 모은 만큼 칠해짐 */
 .prog{display:flex;padding:0 13px}
-.prog button{flex:1;padding:7px 0 5px;display:block;min-width:24px}
+.prog button{flex:1;padding:7px 0 5px;display:block;min-width:0}
 .prog span{display:block;height:9px;margin:0 3px;border:1.5px solid var(--line);position:relative;overflow:hidden;background:#fff}
 .prog span i{position:absolute;inset:0;background:var(--ink);transform-origin:left;transform:scaleX(var(--p,0));transition:transform .4s var(--ease)}
 .prog button.full span{border-color:var(--ink)}
@@ -54,6 +54,13 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .hint{font-size:13px;color:var(--ink-2);padding:10px 16px 4px}
 .mode{display:flex;align-items:center;gap:8px;padding:6px 16px 8px;font-size:13px;color:var(--ink-2)}
 .seg{display:inline-flex;border:1.5px solid var(--red);border-radius:999px;overflow:hidden}
+/* 바로 체크 스위치: 켜면 누를 때 바로 +1 등, 끄면 누를 때 자세히 창 */
+.quick{display:inline-flex;align-items:center;gap:5px;min-height:34px;font-size:13px;font-weight:800;color:var(--ink);white-space:nowrap;padding:0 2px}
+.quick i{position:relative;width:28px;height:16px;border-radius:999px;background:var(--rule-2);transition:background-color .2s;flex:none}
+.quick i::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:transform .2s var(--ease)}
+.quick[aria-pressed="true"] i{background:var(--red)}
+.quick[aria-pressed="true"] i::after{transform:translateX(12px)}
+.quick-off{font-size:13px;color:var(--ink-2)}
 .seg button{padding:5px 11px;font-size:13px;font-weight:600;color:var(--red-deep);min-height:34px;white-space:nowrap}
 .seg button+button{border-left:1px solid var(--rule)}
 .seg button[aria-pressed="true"]{background:var(--red);color:#fff}
@@ -232,6 +239,14 @@ dialog::backdrop{background:rgba(40,10,12,.45)}
 dialog .toast{bottom:24px}
 body.editing .toast{bottom:calc(var(--edit-h,190px) + 16px + env(safe-area-inset-bottom))}
 
+/* 좁은 휴대폰(360px 등)에서 윗줄이 넘치지 않게 */
+@media (max-width:389px){
+  .mode{gap:5px;padding:6px 10px 8px}
+  .seg button{padding:5px 7px}
+  .photo{padding:0 8px}
+  .prog{padding:0 7px}
+  .prog span{margin:0 2px}
+}
 @media (min-width:600px){
   .c{height:76px}
   .c .no{font-size:18px}
@@ -261,13 +276,14 @@ body.editing .toast{bottom:calc(var(--edit-h,190px) + 16px + env(safe-area-inset
       <button data-tab="gold" aria-pressed="false">골드</button>
     </div>
     <div class="mode">
-      <span>누르면</span>
+      <button class="quick" id="quickBtn" aria-pressed="true"><i aria-hidden="true"></i>바로 체크</button>
       <div class="seg" role="group" aria-label="누를 때 동작" id="modeSeg">
-        <button data-mode="plus" aria-pressed="true">+1장</button>
-        <button data-mode="minus" aria-pressed="false">−1장</button>
+        <button data-mode="plus" aria-pressed="true">+1</button>
+        <button data-mode="minus" aria-pressed="false">−1</button>
         <button data-mode="holo" aria-pressed="false">홀로</button>
         <button data-mode="seal" aria-pressed="false">밀봉</button>
       </div>
+      <span class="quick-off" id="quickOff" hidden>누르면 자세히 열려요</span>
       <button class="photo" id="photoBtn"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>사진</button>
       <input type="file" id="photoIn" accept="image/*" multiple hidden>
     </div>
@@ -275,7 +291,7 @@ body.editing .toast{bottom:calc(var(--edit-h,190px) + 16px + env(safe-area-inset
 </div>
 
 <main class="wrap">
-  <p class="hint">x2면 두 번 · 옆으로 쓸면 여러 장 · 길게 누르면 자세히</p>
+  <p class="hint" id="hint">x2면 두 번 누르기 · 길게 누르면 자세히</p>
   <div class="legend" aria-hidden="true">
     <span><i class="lg"></i>없음</span>
     <span><i class="lg k1"></i>있음</span>
@@ -461,7 +477,7 @@ var storeOK=true;
 var S=load();
 var tab="all", mode="plus", starFix=false, undoStack=[], editing=null;
 
-function blank(){return {v:2,k:{},h:{},s:{},names:{},fix:{},memo:{},opt:{fmt:"star",miss:true,spare:true,holo:true,gold:true,count:true,starsOn:[1,2,3,4,5],head:"",art:true}};}
+function blank(){return {v:2,k:{},h:{},s:{},names:{},fix:{},memo:{},opt:{fmt:"star",miss:true,spare:true,holo:true,gold:true,count:true,starsOn:[1,2,3,4,5],head:"",art:true,quick:true,ocrUsed:false}};}
 function load(){
   var d=blank();
   try{var raw=localStorage.getItem(KEY); if(raw){var o=JSON.parse(raw); if(o&&o.v===2)merge(d,o);}}catch(e){storeOK=false;}
@@ -611,6 +627,12 @@ function tapCell(n){
   }
   if(applyMode(n)){popCell(n); renderSets();}
 }
+function syncQuick(){
+  var q=!!S.opt.quick;
+  $("quickBtn").setAttribute("aria-pressed",String(q));
+  $("modeSeg").hidden=!q; $("quickOff").hidden=q;
+  $("hint").textContent=q?"x2면 두 번 누르기 · 길게 누르면 자세히":"누르면 자세히 창에서 장수·홀로·밀봉·메모를 고쳐요";
+}
 function popCell(n){var c=cells[n]; c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");}
 function applyMode(n,batch){
   var k=K(n), h=H(n), s=SL(n);
@@ -627,27 +649,21 @@ function bindCells(){
     var c=e.target.closest(".c"); if(!c)return;
     var n=+c.dataset.n;
     var mouse=e.pointerType==="mouse";
-    press={n:n,x:e.clientX,y:e.clientY,t:setTimeout(function(){ if(press&&!press.paint&&!starFix){press.long=true; openEdit(n,mouse); if(navigator.vibrate)navigator.vibrate(15);} },480)};
+    press={n:n,x:e.clientX,y:e.clientY,t:setTimeout(function(){ if(press&&!press.moved&&!starFix){press.long=true; openEdit(n,mouse); if(navigator.vibrate)navigator.vibrate(15);} },480)};
   });
-  /* 옆으로 쓸면 지나간 칸마다 지금 방식을 한 번씩 적용 (세로는 스크롤) */
+  /* 손가락이 움직이면(스크롤) 누르기로 치지 않는다. 쓸어서 여러 장 체크는 스크롤과 겹쳐서 뺐다 */
   host.addEventListener("pointermove",function(e){
-    if(!press)return;
-    var dx=e.clientX-press.x, dy=e.clientY-press.y;
-    if(!press.paint&&!press.moved&&(Math.abs(dx)>10||Math.abs(dy)>10)){
-      clearTimeout(press.t); press.moved=true;
-      if(Math.abs(dx)>Math.abs(dy)&&!starFix&&!press.long){press.paint=true; press.batch=[]; press.seen={}; press.seen[press.n]=1; applyMode(press.n,press.batch); popCell(press.n); renderSets();}
-    }
-    if(press.paint){
-      var el=document.elementFromPoint(e.clientX,e.clientY), c=el&&el.closest&&el.closest(".c");
-      if(c){var n=+c.dataset.n; if(!press.seen[n]){press.seen[n]=1; if(applyMode(n,press.batch)){popCell(n); renderSets();}}}
-    }
+    if(!press||press.moved)return;
+    if(Math.abs(e.clientX-press.x)>10||Math.abs(e.clientY-press.y)>10){clearTimeout(press.t); press.moved=true;}
   });
-  ["pointerup","pointercancel"].forEach(function(ev){host.addEventListener(ev,function(){ if(!press)return; clearTimeout(press.t); if(press.paint){ if(press.batch.length){pushUndo(press.batch); renderSum();} press.paint=false; press.done=true; } });});
+  ["pointerup","pointercancel"].forEach(function(ev){host.addEventListener(ev,function(e){ if(!press)return; clearTimeout(press.t); if(ev==="pointercancel")press.moved=true; });});
   host.addEventListener("click",function(e){
     var c=e.target.closest(".c"); if(!c)return;
     var n=+c.dataset.n;
-    if(press&&(press.long||press.moved||press.done)){press=null;return;}
-    press=null; tapCell(n);
+    if(press&&(press.long||press.moved)){press=null;return;}
+    var mouse=!press||e.pointerType==="mouse"||e.detail===0;
+    press=null;
+    if(S.opt.quick||starFix)tapCell(n); else openEdit(n,mouse);
   });
   host.addEventListener("contextmenu",function(e){if(e.target.closest(".c"))e.preventDefault();});
   host.addEventListener("keydown",function(e){
@@ -811,12 +827,14 @@ function cutArt(full,r){
    5) 밀봉 카드는 무지개 슬리브(안쪽 남색 테두리 + 아래 걸쇠)에 들어 있고 카드가 83% 크기로 작아진다 → 밀봉.
    6) 아래 이름 띠가 왼쪽→오른쪽으로 색이 바뀌는 무지갯빛이면 홀로 (보통 띠는 한 가지 색). */
 var OCR_SRC="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js", ocrWorker=null, impResults=[], impRun=0;
+var ocrLoading=null;
 function loadOcr(){
   if(ocrWorker)return Promise.resolve(ocrWorker);
-  return new Promise(function(ok,no){
+  if(ocrLoading)return ocrLoading;
+  return ocrLoading=new Promise(function(ok,no){
     if(window.Tesseract)return ok();
     var sc=document.createElement("script"); sc.src=OCR_SRC; sc.onload=function(){ok();}; sc.onerror=function(){no(new Error("net"));}; document.head.appendChild(sc);
-  }).then(function(){return Tesseract.createWorker("eng");}).then(function(w){ocrWorker=w;return w;});
+  }).then(function(){return Tesseract.createWorker("eng");}).then(function(w){ocrWorker=w;return w;},function(e){ocrLoading=null;throw e;});
 }
 function isPurple(r,g,b){return b>180&&r<150&&g<130&&b-r>70;}
 function runsOf(arr,test,minLen){var out=[],s=-1;for(var i=0;i<=arr.length;i++){var c=i<arr.length&&test(arr[i]);if(c&&s<0)s=i;if(!c&&s>=0){if(i-s>=minLen)out.push([s,i]);s=-1;}}return out;}
@@ -904,13 +922,17 @@ function noCanvas(full,r,back){
   var W=r[2]-r[0],H=r[3]-r[1],x=Math.round(r[0]+W*.22),y=Math.round(r[1]+H*.885),w=Math.round(W*.56),h=Math.round(H*.095);
   return binCanvas(full,x,y,w,h,back?function(l){return l>200;}:function(l){return l<185;},3);
 }
-function ocr(w,canvas,wl){return w.setParameters({tessedit_char_whitelist:wl,tessedit_pageseg_mode:"7"}).then(function(){return w.recognize(canvas);}).then(function(r){return r.data.text.trim();});}
+/* 허용 글자가 바뀔 때만 설정을 다시 보낸다 */
+var ocrWL=null;
+function ocr(w,canvas,wl){var set=ocrWL===wl?Promise.resolve():w.setParameters({tessedit_char_whitelist:wl,tessedit_pageseg_mode:"7"}).then(function(){ocrWL=wl;});return set.then(function(){return w.recognize(canvas);}).then(function(r){return r.data.text.trim();});}
 function analyzeImage(file,w){
   return createImageBitmap(file).then(function(bmp){
     var res={name:file.name,set:-1,cards:[],err:""};
-    var rects=findGrid(bmp);
+    /* 큰 캡처는 가로 1080px 로 줄여서 읽는다 (휴대폰에서 빠르게, 648px 캡처도 맞게 읽힘) */
+    var sc=Math.min(1,1080/bmp.width),c=document.createElement("canvas");c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);
+    var full=c.getContext("2d",{willReadFrequently:true});full.drawImage(bmp,0,0,c.width,c.height);if(bmp.close)bmp.close();
+    var rects=findGrid(c);
     if(!rects){res.err="카드 9장을 찾지 못했어요. 세트 화면 전체가 보이게, 넘기는 중이 아닐 때 캡처해 주세요.";return res;}
-    var c=document.createElement("canvas");c.width=bmp.width;c.height=bmp.height;var full=c.getContext("2d",{willReadFrequently:true});full.drawImage(bmp,0,0);
     rects=canonGrid(rects);
     var cuts=[];
     rects=rects.map(function(r,i){
@@ -989,7 +1011,7 @@ function runImport(files){
   if(!$("imp").open)$("imp").showModal();
   var st=$("impSt"),bar=$("impBar"),total=files.length,done=0,run=impRun;
   bar.hidden=false;bar.firstElementChild.style.width="0";
-  st.innerHTML=ocrWorker?"사진 읽는 중…":"글자 인식 도구를 내려받는 중이에요(처음 한 번)…";
+  st.innerHTML=ocrWorker?"사진 읽는 중…":"글자 인식 도구를 준비하는 중이에요. 처음 한 번은 약 4MB를 내려받아요…";
   $("impApply").disabled=true;
   loadOcr().then(function(w){
     var chain=Promise.resolve();
@@ -1002,6 +1024,7 @@ function runImport(files){
   }).then(function(){
     if(run!==impRun)return;
     var ok=impResults.filter(function(r){return !r.err&&r.set>=0&&!r.dup;}).length;
+    if(!S.opt.ocrUsed){S.opt.ocrUsed=true;save();}
     st.innerHTML="사진 <b>"+impResults.length+"장</b>을 읽어 세트 "+ok+"개를 알아봤어요. 빨간 점은 지금과 장수가 다른 칸이에요. 틀린 칸은 눌러서 고친 뒤 반영하세요.";
     bar.hidden=true;
   },function(){
@@ -1025,6 +1048,7 @@ function applyImport(){
 function pressGroup(el,attr,val){[].forEach.call(el.children,function(x){x.setAttribute(attr,String(x===val));});}
 function bind(){
   $("tabs").addEventListener("click",function(e){var b=e.target.closest("[data-tab]");if(!b)return;tab=b.dataset.tab;pressGroup(this,"aria-pressed",b);closeEdit(true);renderSets();});
+  $("quickBtn").addEventListener("click",function(){S.opt.quick=!S.opt.quick;save();syncQuick();toast(S.opt.quick?"바로 체크 켬":"바로 체크 끔");});
   $("modeSeg").addEventListener("click",function(e){var b=e.target.closest("[data-mode]");if(!b)return;mode=b.dataset.mode;pressGroup(this,"aria-pressed",b);});
   $("undo").addEventListener("click",function(){var u=undoStack.pop();if(!u)return;u.slice().reverse().forEach(restore);save();renderSets();toast("되돌렸어요");});
 
@@ -1041,7 +1065,8 @@ function bind(){
   $("edMemo").addEventListener("input",function(){if(!editing)return;var n=editing.n,v=this.value.trim();if(v)S.memo[n]=v;else delete S.memo[n];save();renderCell(n);});
   $("edMemo").addEventListener("keydown",function(e){if(e.key==="Enter"||e.key==="Escape"){e.preventDefault();this.blur();closeEdit();}});
 
-  $("photoBtn").addEventListener("click",function(){$("photoIn").click();});
+  /* 사진을 고르는 동안 글자 인식 도구를 미리 받아 둔다 */
+  $("photoBtn").addEventListener("click",function(){$("photoIn").click();loadOcr().catch(function(){});});
   $("edArt").addEventListener("click",function(){if(!editing)return;var n=editing.n;var im=new Image();im.src=artURL[n];im.alt=n+"번 카드 그림";$("artBox").replaceChildren(im);$("artH").textContent=n+"번 · "+star(n)+"성"+(isGold(n)?" 골드":"");$("artDlg").showModal();});
   $("artClose").addEventListener("click",function(){$("artDlg").close();});
   $("artTools").addEventListener("toggle",function(){if(this.open){showArtUse();$("artOn").checked=!!S.opt.art;}});
@@ -1088,8 +1113,10 @@ function bind(){
   $("wipe").addEventListener("click",function(){if(!confirm("장수·홀로·밀봉 체크와 카드 메모를 모두 지울까요?\n(장수·홀로·밀봉은 되돌리기로 복구할 수 있지만, 메모는 복구되지 않아요)"))return;var batch=[];for(var n=1;n<=N;n++)if(K(n))batch.push(snap(n));S.k={};S.h={};S.s={};S.memo={};if(batch.length)pushUndo(batch);save();renderSets();toast("모두 지웠어요");});
 }
 
-build(); bindCells(); bind(); renderSets();
+build(); bindCells(); bind(); syncQuick(); renderSets();
 artLoadAll().then(renderSets,function(){});
+/* 사진 넣기를 써 본 사람은 페이지가 뜬 뒤 도구를 미리 준비 (두 번째부터는 기기에 저장된 파일이라 데이터 거의 안 씀) */
+if(S.opt.ocrUsed)setTimeout(function(){loadOcr().catch(function(){});},1500);
 if(!storeOK)$("storeBanner").hidden=false;
 })();
 </script>
