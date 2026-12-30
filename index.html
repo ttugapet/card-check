@@ -1396,7 +1396,7 @@ function shareUI(){
   $("shareBtn").setAttribute("aria-pressed",String(on)); $("shareLab").textContent=on?"켜짐":"꺼짐";
   $("bdShare").classList.toggle("on",on);
   stx.replaceChildren();
-  if(!on){stx.textContent="켜면 글을 안 써도 내 없는 카드·줄 수 있는 카드가 자동으로 등록돼서, 서로 맞는 사람을 찾을 수 있어요."; return;}
+  if(!on){stx.textContent="켜면 글을 안 써도 내 없는 카드·줄 수 있는 카드가 자동으로 등록돼서, 서로 맞는 사람을 찾을 수 있어요. 꺼 둬도 다른 사람이 공개한 카드는 아래에서 보고 먼저 연락할 수 있어요."; return;}
   stx.append("공개 중: ",bdEl("b",null,sh.nick+" (UID "+sh.uid+")"),sh.err?" · "+sh.err:sh.at?" · "+bdAgo(new Date(sh.at).toISOString())+" 고침":" · 올리는 중…");
 }
 function shareOn(nick,uid){
