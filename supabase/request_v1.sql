@@ -10,7 +10,7 @@
 --      req_send   요청 보내기 (보내는 사람의 닉네임·UID·원하는 카드·줄 카드)
 --      req_box    받은 요청(내 글 비밀번호 / 내 공개 열쇠로 확인) + 보낸 요청(기기 열쇠로 확인)
 --      req_answer 수락 / 거절. 수락하면 그때 서로의 UID 가 상대에게 보인다.
---      req_cancel 기다리는 중인 보낸 요청 취소
+--      req_cancel 기다리는 중인 보낸 요청 취소 (취소한 요청도 하루 요청 수에는 센다)
 --   4) 글 올리기·고치기·공개는 UID 공개 여부를 받는 새 함수(post_trade2, edit_trade2, share_upsert2)로 한다.
 --      옛 함수(post_trade, edit_trade, share_upsert)는 새 함수를 부르는 껍데기로 바꿔서, 옛 화면에서 올려도 UID 는 숨김이 된다.
 
@@ -228,13 +228,13 @@ create table if not exists public.trade_reqs (
   from_uid    text        not null,
   want        smallint[]  not null default '{}',   -- 보낸 사람이 받고 싶은 카드
   give        smallint[]  not null default '{}',   -- 보낸 사람이 줄 수 있는 카드
-  status      smallint    not null default 0,      -- 0 기다림, 1 수락, 2 거절
+  status      smallint    not null default 0,      -- 0 기다림, 1 수락, 2 거절, 3 보낸 사람이 취소(하루 요청 수에는 계속 셈)
   src         text        not null,
   created_at  timestamptz not null default now(),
   answered_at timestamptz
 );
-create unique index if not exists trade_reqs_post_from  on public.trade_reqs (post_id, from_hash)  where post_id is not null;
-create unique index if not exists trade_reqs_share_from on public.trade_reqs (share_id, from_hash) where share_id is not null;
+create unique index if not exists trade_reqs_post_from  on public.trade_reqs (post_id, from_hash)  where post_id is not null and status <> 3;
+create unique index if not exists trade_reqs_share_from on public.trade_reqs (share_id, from_hash) where share_id is not null and status <> 3;
 create index if not exists trade_reqs_from on public.trade_reqs (from_hash);
 create index if not exists trade_reqs_src  on public.trade_reqs (src, created_at);
 
@@ -255,7 +255,6 @@ declare
   v_give smallint[];
   v_to   text;
   v_open boolean;
-  v_tuid text;
   v_id   bigint;
 begin
   if p_dev is null or char_length(p_dev) < 32 or char_length(p_dev) > 100 then raise exception 'bad_key'; end if;
@@ -267,17 +266,16 @@ begin
   v_from := public._sha(p_dev);
 
   if p_post is not null then
-    select p.nick, p.uid_open, s.uid into v_to, v_open, v_tuid
-      from public.trade_posts p join public.trade_secrets s on s.post_id = p.id
+    select p.nick, p.uid_open into v_to, v_open
+      from public.trade_posts p
      where p.id = p_post and not p.hidden and p.created_at > now() - interval '7 days';
   else
-    select c.nick, c.uid_open, k.uid into v_to, v_open, v_tuid
-      from public.card_shares c join public.card_share_keys k on k.share_id = c.id
+    select c.nick, c.uid_open into v_to, v_open
+      from public.card_shares c
      where c.id = p_share and c.updated_at > now() - interval '14 days';
   end if;
   if v_to is null then raise exception 'req_gone'; end if;
   if v_open then raise exception 'req_open'; end if;
-  if v_tuid = v_uid then raise exception 'req_self'; end if;
 
   if exists (select 1 from public.trade_reqs where (from_hash = v_from or src = v_src)
              and created_at > now() - interval '10 seconds') then
@@ -331,7 +329,7 @@ begin
                'want', r.want, 'give', r.give, 'status', r.status, 'at', r.created_at)
              order by r.created_at desc)
         from public.trade_reqs r
-       where r.created_at > now() - interval '7 days'
+       where r.created_at > now() - interval '7 days' and r.status <> 3
          and (r.post_id = any(v_ok) or (v_sid is not null and r.share_id = v_sid))), '[]'::jsonb),
     'out', coalesce((
       select jsonb_agg(jsonb_build_object(
@@ -340,7 +338,7 @@ begin
                'want', r.want, 'give', r.give, 'status', r.status, 'at', r.created_at)
              order by r.created_at desc)
         from public.trade_reqs r
-       where v_from is not null and r.from_hash = v_from
+       where v_from is not null and r.from_hash = v_from and r.status <> 3
          and r.created_at > now() - interval '7 days'), '[]'::jsonb));
 end $$;
 
@@ -377,7 +375,9 @@ returns boolean
 language plpgsql security definer set search_path = '' as $$
 begin
   if p_dev is null then return false; end if;
-  delete from public.trade_reqs where id = p_id and from_hash = public._sha(p_dev) and status = 0;
+  -- 지우지 않고 취소 표시만 한다: 지우면 보내기·취소를 되풀이해 하루 요청 수 제한을 피할 수 있어서
+  update public.trade_reqs set status = 3, answered_at = now()
+   where id = p_id and from_hash = public._sha(p_dev) and status = 0;
   return found;
 end $$;
 
