@@ -289,6 +289,19 @@ dialog[open]{animation:up .32s var(--ease)}
 .bd-act button.ok{background:var(--red);border-color:var(--red);color:#fff}
 .bd-link{font-size:13px;font-weight:700;color:var(--blue);min-height:32px;padding:0 2px}
 .rq-to{font-size:15px}
+.rq-pick{border-radius:10px;padding:8px 10px 10px;display:grid;gap:6px}
+.rq-pick.have{background:var(--red-soft)}
+.rq-pick.need{background:#e6edfb}
+.rq-pick-h{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800}
+.rq-pick.have .rq-pick-h{color:var(--red-deep)}
+.rq-pick.need .rq-pick-h{color:#1f3f8f}
+.rq-pick-h .bd-link{margin-left:auto}
+.rq-chips{display:flex;flex-wrap:wrap;gap:6px}
+.rq-chips button{min-width:44px;min-height:38px;padding:0 8px;border:1.5px dashed var(--rule-2);border-radius:8px;background:#fff;font-size:14px;font-weight:800;color:var(--ink-2);font-variant-numeric:tabular-nums;text-decoration:line-through}
+.rq-chips button[aria-pressed="true"]{border-style:solid;text-decoration:none;color:#fff}
+.rq-pick.have .rq-chips button[aria-pressed="true"]{background:var(--red);border-color:var(--red)}
+.rq-pick.need .rq-chips button[aria-pressed="true"]{background:#2f4fa8;border-color:#2f4fa8}
+.rq-chips button.g{box-shadow:inset 0 -3px 0 var(--gold)}
 .rq-to b{font-weight:800}
 .bd-share{border:1.5px solid var(--rule-2);border-radius:12px;background:#fff;padding:10px 14px;display:grid;gap:8px}
 .bd-share.on{border-color:var(--ink)}
@@ -652,8 +665,15 @@ body.editing .toast{bottom:calc(var(--edit-h,190px) + 16px + env(safe-area-inset
   </div>
   <form class="sheet-b" id="rqForm" novalidate>
     <p class="rq-to" id="rqTo"></p>
-    <p class="bd-hit have" id="rqGet" hidden></p>
-    <p class="bd-hit need" id="rqGive" hidden></p>
+    <div class="rq-pick have" id="rqGetBox" hidden>
+      <div class="rq-pick-h"><span id="rqGetN"></span><button type="button" class="bd-link" id="rqGetAll"></button></div>
+      <div class="rq-chips" id="rqGetChips" role="group" aria-label="받을 카드 고르기"></div>
+    </div>
+    <div class="rq-pick need" id="rqGiveBox" hidden>
+      <div class="rq-pick-h"><span id="rqGiveN"></span><button type="button" class="bd-link" id="rqGiveAll"></button></div>
+      <div class="rq-chips" id="rqGiveChips" role="group" aria-label="줄 카드 고르기"></div>
+    </div>
+    <p class="bd-help" id="rqPickHelp" hidden>원하지 않는 카드는 눌러서 빼세요. 고른 카드만 상대에게 보여요.</p>
     <div class="bd-two">
       <label class="fld"><span>내 닉네임</span><input type="text" id="rqNick" maxlength="20" autocomplete="nickname" required></label>
       <label class="fld"><span>내 UID</span><input type="text" id="rqUid" inputmode="numeric" maxlength="8" placeholder="숫자 8자리" autocomplete="off" required></label>
@@ -1540,12 +1560,29 @@ function reqCancel(r,btn){
   btn.disabled=true;
   sb("/rest/v1/rpc/req_cancel",{p_dev:bdStore().dev||null,p_id:r.id}).then(function(){toast("요청을 취소했어요","toast3");return reqLoad();},function(e){toast(bdErrText(e),"toast3");btn.disabled=false;});
 }
-var reqTo=null;
+var reqTo=null, rqSel={get:{},give:{}};
+/* 요청 창 카드 고르기: 처음엔 맞는 카드 전부 켜 두고, 눌러서 뺀다 */
+function rqPicked(k){return reqTo?reqTo[k].filter(function(n){return rqSel[k][n];}):[];}
+function rqPickUI(){
+  var x=reqTo; if(!x)return;
+  [["get","rqGet","받을 카드"],["give","rqGive","줄 카드"]].forEach(function(g){
+    var k=g[0], all=x[k], on=rqPicked(k).length, box=$(g[1]+"Box"), ch=$(g[1]+"Chips");
+    box.hidden=!all.length; if(!all.length)return;
+    $(g[1]+"N").textContent=g[2]+" "+on+"/"+all.length+"장";
+    var ab=$(g[1]+"All"); ab.textContent=on===all.length?"모두 빼기":"전부 고르기"; ab.hidden=all.length<2;
+    ch.replaceChildren();
+    all.forEach(function(n){
+      var b=bdEl("button",isGold(n)?"g":null,String(n)); b.type="button"; b.dataset.n=n; b.dataset.k=k;
+      b.setAttribute("aria-pressed",String(!!rqSel[k][n])); b.setAttribute("aria-label",n+"번 "+star(n)+"성"+(isGold(n)?" 골드":"")+" "+g[2]);
+      ch.append(b);
+    });
+  });
+}
 function openReq(x){
   reqTo=x; var st=bdStore();
   $("rqTo").replaceChildren(bdEl("b",null,x.nick)," 님에게 교환을 요청해요");
-  $("rqGet").hidden=!x.get.length; $("rqGet").textContent="받을 카드 "+x.get.length+"장: "+x.get.join(", ");
-  $("rqGive").hidden=!x.give.length; $("rqGive").textContent="줄 카드 "+x.give.length+"장: "+x.give.join(", ");
+  rqSel={get:{},give:{}}; x.get.forEach(function(n){rqSel.get[n]=1;}); x.give.forEach(function(n){rqSel.give[n]=1;});
+  rqPickUI(); $("rqPickHelp").hidden=x.get.length+x.give.length<2;
   if(!$("rqNick").value)$("rqNick").value=st.nick||""; if(!$("rqUid").value)$("rqUid").value=st.uid||"";
   $("rqErr").textContent=""; $("reqDlg").showModal();
   if(!$("rqNick").value)$("rqNick").focus(); else if(!UID_RE.test($("rqUid").value))$("rqUid").focus(); else $("rqGo").focus();
@@ -1554,8 +1591,10 @@ function reqSend(){
   var x=reqTo; if(!x)return;
   var nick=$("rqNick").value.trim(), uid=$("rqUid").value.trim(), err=$("rqErr");
   err.textContent=!nick?"닉네임을 적어 주세요.":uidMsg(uid); if(err.textContent)return;
+  var want=rqPicked("get"), give=rqPicked("give");
+  if(x.get.length+x.give.length&&!want.length&&!give.length){err.textContent="주고받을 카드를 하나 이상 골라 주세요.";return;}
   var btn=$("rqGo"); btn.disabled=true; btn.textContent="보내는 중…";
-  sb("/rest/v1/rpc/req_send",{p_dev:bdDev(),p_post:x.post||null,p_share:x.share||null,p_nick:nick,p_uid:uid,p_want:x.get,p_give:x.give}).then(function(){
+  sb("/rest/v1/rpc/req_send",{p_dev:bdDev(),p_post:x.post||null,p_share:x.share||null,p_nick:nick,p_uid:uid,p_want:want,p_give:give}).then(function(){
     var st=bdStore(); st.nick=st.nick||nick; st.uid=uid; bdSave(st);
     $("reqDlg").close(); toast(x.nick+" 님에게 요청했어요. 수락하면 위 교환 요청에 UID가 떠요","toast3"); return reqLoad().then(bdRender);
   },function(e){err.textContent=bdErrText(e); if(e&&e.message==="req_open"){bd.loaded=0;bdLoad(true);}}).then(function(){btn.disabled=false;btn.textContent="요청 보내기";});
@@ -1666,6 +1705,8 @@ function bindBoard(){
   /* UID 칸: 숫자만, 8자리까지 (붙여 넣은 'UID 12345678' 도 숫자만 남긴다) */
   ["shUid","bdUid","rqUid"].forEach(function(id){$(id).addEventListener("input",function(){var v=this.value.replace(/\D/g,"").slice(0,8);if(v!==this.value)this.value=v;});});
   $("rqForm").addEventListener("submit",function(e){e.preventDefault();reqSend();});
+  ["rqGetChips","rqGiveChips"].forEach(function(id){$(id).addEventListener("click",function(e){var b=e.target.closest("button[data-n]");if(!b)return;var k=b.dataset.k,n=+b.dataset.n;if(rqSel[k][n])delete rqSel[k][n];else rqSel[k][n]=1;$("rqErr").textContent="";rqPickUI();var f=$(id).querySelector('[data-n="'+n+'"]');if(f)f.focus();});});
+  [["rqGetAll","get"],["rqGiveAll","give"]].forEach(function(p){$(p[0]).addEventListener("click",function(){var k=p[1],all=reqTo[k],full=rqPicked(k).length===all.length;rqSel[k]={};if(!full)all.forEach(function(n){rqSel[k][n]=1;});$("rqErr").textContent="";rqPickUI();});});
   $("rqClose").addEventListener("click",function(){$("reqDlg").close();});
   ["rqNick","rqUid"].forEach(function(id){$(id).addEventListener("input",function(){$("rqErr").textContent="";});});
   ["shNick","shUid"].forEach(function(id){$(id).addEventListener("input",function(){$("shErr").textContent="";});});
